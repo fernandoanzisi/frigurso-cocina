@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Frigurso Cocina</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#c2410c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root{
+    --bg:#1c1210;--bg2:#241713;--bg3:#331e17;--card:#2a1a15;
+    --text:#fdf3ec;--text2:#d9baa8;--text3:#96786a;
+    --accent:#f97316;--accent2:#facc15;--gold:#f59e0b;
+    --green:#22c55e;--red:#f87171;--border:#3d2721;
+    --shadow:0 2px 16px rgba(0,0,0,.5);
+    --font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    --mono:'SF Mono','Fira Code',monospace;
+    --sab:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{overscroll-behavior-y:contain}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100dvh}
+  button{font-family:var(--font);cursor:pointer;border:none;outline:none;background:none}
+  input,select,textarea{font-family:var(--font)}
+  ::-webkit-scrollbar{display:none}
+
+  .nav-bottom{position:fixed;bottom:0;left:0;right:0;z-index:100;background:var(--bg2);border-top:1px solid var(--border);display:flex;height:calc(58px + var(--sab));padding-bottom:var(--sab)}
+  .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--text3);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .nav-btn .ni{font-size:22px}.nav-btn.active{color:var(--accent)}.nav-btn:active{opacity:.7}
+
+  .header{position:sticky;top:0;z-index:50;background:var(--bg2);border-bottom:1px solid var(--border);padding:14px 16px;display:flex;align-items:center;gap:10px}
+  .header-title{font-size:19px;font-weight:800;color:var(--text);flex:1}
+  .header-sub{font-size:11px;color:var(--text3)}
+  .btn-icon{width:38px;height:38px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+  .page{display:none;padding-bottom:calc(78px + var(--sab))}.page.active{display:block}
+
+  .section{padding:14px 14px 0}
+  .section-title{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--text3);text-transform:uppercase;margin-bottom:10px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow)}
+
+  .hero{margin:14px;border-radius:22px;padding:22px 20px;background:linear-gradient(135deg,var(--accent),#dc2626);box-shadow:0 8px 30px rgba(249,115,22,.3);position:relative;overflow:hidden}
+  .hero::after{content:'';position:absolute;top:-40%;right:-20%;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .hero-lbl{font-size:11px;font-weight:700;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:1px}
+  .hero-val{font-size:24px;font-weight:900;color:#fff;margin-top:4px;line-height:1.2}
+  .hero-sub{font-size:12px;color:rgba(255,255,255,.7);margin-top:6px}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px}
+  .kpi-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 12px;text-align:center}
+  .kpi-val{font-size:20px;font-weight:900;font-family:var(--mono)}
+  .kpi-lbl{font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+
+  .row-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+  .row-item.static{cursor:default}
+  .row-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;background-size:cover;background-position:center}
+  .row-main{flex:1;min-width:0}
+  .row-title{font-size:14px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row-sub{font-size:11px;color:var(--text3);margin-top:2px}
+  .row-amt{text-align:right;flex-shrink:0}
+  .row-amt-val{font-size:15px;font-weight:800;font-family:var(--mono)}
+  .row-amt-lbl{font-size:9px;color:var(--text3);margin-top:2px}
+  .row-fav{background:none;border:none;color:var(--text3);font-size:18px;flex-shrink:0}
+
+  .receta-card{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:10px}
+  .receta-card-foto{height:120px;background:linear-gradient(135deg,var(--bg3),var(--card));display:flex;align-items:center;justify-content:center;font-size:44px;background-size:cover;background-position:center}
+  .receta-card-body{padding:12px 14px}
+  .receta-card-nombre{font-size:15px;font-weight:800;color:var(--text)}
+  .receta-card-meta{font-size:11px;color:var(--text3);margin-top:4px}
+  .receta-card-tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+  .tag-dieta{font-size:9px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(34,197,94,.15);color:var(--green);text-transform:uppercase;letter-spacing:.4px}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+  .modal-overlay.open{opacity:1;pointer-events:all}
+  .modal{background:var(--bg2);border-radius:22px 22px 0 0;width:100%;max-width:520px;padding:20px 18px calc(30px + var(--sab));border-top:1px solid var(--border);transform:translateY(100%);transition:transform .25s;max-height:90dvh;overflow-y:auto}
+  .modal-overlay.open .modal{transform:translateY(0)}
+  .modal-title{font-size:17px;font-weight:800;color:var(--text);margin-bottom:16px}
+  .field-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+  .field-wrap{margin-bottom:14px}
+  .input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:15px}
+  .input:focus{outline:none;border-color:var(--accent)}
+  select.input option{background:var(--bg3);color:var(--text)}
+  .btn-primary{width:100%;padding:15px;border-radius:14px;background:var(--accent);color:#2a1205;font-size:15px;font-weight:800;margin-bottom:8px}
+  .btn-secondary{width:100%;padding:13px;border-radius:14px;background:var(--bg3);color:var(--text);font-size:14px;font-weight:700;border:1px solid var(--border);margin-bottom:8px}
+  .btn-ghost{width:100%;padding:13px;border-radius:14px;border:1px solid var(--border);background:transparent;color:var(--text3);font-size:14px;font-weight:600;margin-bottom:8px}
+  .btn-danger{width:100%;padding:13px;border-radius:14px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:var(--red);font-size:14px;font-weight:700;margin-bottom:8px}
+  .pill-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+  .pill{padding:8px 14px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;white-space:nowrap;flex-shrink:0}
+  .pill.sel{background:rgba(249,115,22,.18);border-color:var(--accent);color:var(--accent);font-weight:700}
+
+  .fab{position:fixed;bottom:calc(68px + var(--sab));right:16px;z-index:80;width:56px;height:56px;border-radius:50%;background:var(--accent);color:#2a1205;font-size:28px;box-shadow:0 4px 20px rgba(249,115,22,.45);display:flex;align-items:center;justify-content:center}
+
+  .toast{position:fixed;bottom:calc(75px + var(--sab));left:50%;transform:translateX(-50%) translateY(20px);background:var(--accent);color:#2a1205;padding:10px 20px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;transition:all .25s;z-index:9999;white-space:nowrap;pointer-events:none;max-width:88vw;overflow:hidden;text-overflow:ellipsis}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .empty{text-align:center;padding:50px 20px}
+  .empty-icon{font-size:52px;margin-bottom:12px}
+  .empty-text{font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px}
+  .empty-sub{font-size:12px;color:var(--text3)}
+  .sep{height:1px;background:var(--border);margin:10px 0}
+  .star-row{display:flex;gap:6px;font-size:26px}
+  .star-row span{opacity:.3;cursor:pointer}
+  .star-row span.on{opacity:1}
+  .ingr-check{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+  .ingr-check input{width:19px;height:19px;accent-color:var(--accent)}
+  .paso-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+  .paso-num{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#2a1205;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .paso-txt{font-size:14px;color:var(--text2);line-height:1.5;padding-top:2px}
+  .foto-preview{width:100%;height:150px;border-radius:14px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--text3);background-size:cover;background-position:center;margin-bottom:10px;overflow:hidden}
+
+  .auth-screen{position:fixed;inset:0;background:linear-gradient(160deg,var(--bg),#241713 60%,#1c1210);z-index:500;display:flex;flex-direction:column;justify-content:center;padding:28px}
+  .auth-logo{font-size:52px;text-align:center;margin-bottom:6px}
+  .auth-title{font-size:24px;font-weight:900;text-align:center;color:var(--text);margin-bottom:6px}
+  .auth-sub{font-size:13px;text-align:center;color:var(--text3);margin-bottom:28px}
+  .auth-err{color:var(--red);font-size:12px;text-align:center;margin-bottom:10px;display:none}
+
+  #ptr-indicator{position:fixed;top:8px;left:50%;transform:translate(-50%,-40px);opacity:0;z-index:150;width:36px;height:36px;border-radius:50%;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:16px;transition:transform .25s,opacity .25s;pointer-events:none}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- AUTH -->
+<div class="auth-screen" id="auth-screen">
+  <div class="auth-logo">🍳</div>
+  <div class="auth-title">Frigurso Cocina</div>
+  <div class="auth-sub" id="auth-sub">Cargando...</div>
+
+  <div id="auth-crear" style="display:none">
+    <div class="field-wrap"><div class="field-label">Usuario</div><input type="text" class="input" id="ac-nombre" placeholder="Tu nombre de usuario"></div>
+    <div class="field-wrap"><div class="field-label">Contraseña</div><input type="password" class="input" id="ac-pass" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></div>
+    <div class="field-wrap"><div class="field-label">Repetir contraseña</div><input type="password" class="input" id="ac-pass2" placeholder="Repetí la contraseña" autocomplete="new-password"></div>
+    <div class="auth-err" id="ac-err"></div>
+    <button class="btn-primary" onclick="crearCuenta()">Crear mi perfil</button>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;line-height:1.5">Tus recetas y datos se guardan encriptados en este dispositivo. Si olvidás la contraseña, no hay forma de recuperarlos.</div>
+  </div>
+
+  <div id="auth-ingresar" style="display:none">
+    <div class="auth-sub" id="ai-nombre" style="margin-bottom:16px"></div>
+    <div class="field-wrap"><div class="field-label">Contraseña</div><input type="password" class="input" id="ai-pass" placeholder="Tu contraseña" autocomplete="current-password" onkeydown="if(event.key==='Enter')ingresar()"></div>
+    <div class="auth-err" id="ai-err"></div>
+    <button class="btn-primary" onclick="ingresar()">Ingresar</button>
+    <button class="btn-ghost" id="btn-huella-login" style="display:none" onclick="ingresarConHuella()">👆 Usar huella / Face ID</button>
+    <button class="btn-ghost" onclick="olvideContrasena()" style="color:var(--red)">Olvidé mi contraseña</button>
+  </div>
+</div>
+
+<!-- SPLASH DE BIENVENIDA -->
+<div id="splash-screen" style="display:none;position:fixed;inset:0;z-index:400;background:linear-gradient(180deg,var(--bg2) 0%,var(--bg) 100%);flex-direction:column;overflow:hidden">
+  <div style="position:absolute;top:0;left:0;right:0;height:48%;background:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(249,115,22,.22) 0%, transparent 70%);pointer-events:none"></div>
+  <div style="text-align:center;padding:calc(26px + env(safe-area-inset-top,0px)) 26px 4px;position:relative">
+    <div style="font-size:26px;font-weight:900;color:var(--accent);letter-spacing:3px;line-height:1;text-shadow:0 0 40px rgba(249,115,22,.55)">FRIGURSO</div>
+    <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:1.3px;margin-top:5px;text-transform:uppercase">Cocina · Recetas · Lugares</div>
+  </div>
+  <div style="padding:0 20px;flex:1;overflow-y:auto">
+    <div class="card" style="display:flex;align-items:flex-start;gap:13px;margin-top:18px">
+      <div style="font-size:32px;line-height:1">🍳</div>
+      <div>
+        <div style="font-size:17px;font-weight:800;color:var(--text)" id="splash-saludo">¡Bienvenido!</div>
+        <div style="font-size:12px;color:var(--accent);font-weight:700;margin-top:4px">Recetas reales, tus propios platos y lugares para comer cerca tuyo.</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:3px;line-height:1.5">Recetario con filtros por dieta, tu propio recetario con fotos, lista de compras y un ranking de lugares armado por vos, todo encriptado en tu teléfono.</div>
+      </div>
+    </div>
+  </div>
+  <div style="height:1px;margin:16px 20px;background:linear-gradient(90deg,transparent,var(--border),transparent)"></div>
+  <div style="padding:0 20px calc(28px + env(safe-area-inset-bottom,0px))">
+    <button class="btn-primary" style="font-size:17px;padding:16px" onclick="entrarDesdeSplash()">INGRESAR →</button>
+  </div>
+</div>
+
+<div id="ptr-indicator">⬇️</div>
+
+<nav class="nav-bottom" id="navbar" style="display:none">
+  <button class="nav-btn active" id="nav-home" onclick="navGo('home',this)"><span class="ni">🏠</span><span>Inicio</span></button>
+  <button class="nav-btn" id="nav-recetas" onclick="navGo('recetas',this)"><span class="ni">📖</span><span>Recetas</span></button>
+  <button class="nav-btn" id="nav-compras" onclick="navGo('compras',this)"><span class="ni">🛒</span><span>Compras</span></button>
+  <button class="nav-btn" id="nav-lugares" onclick="navGo('lugares',this)"><span class="ni">📍</span><span>Lugares</span></button>
+  <button class="nav-btn" id="nav-mas" onclick="navGo('mas',this)"><span class="ni">📋</span><span>Más</span></button>
+</nav>
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div class="header">
+    <div style="flex:1"><div class="header-title">🍳 Cocina</div><div class="header-sub" id="home-sub">Hola</div></div>
+    <button class="btn-icon" onclick="navGo('mas',document.getElementById('nav-mas'))">☰</button>
+  </div>
+  <div class="hero">
+    <div class="hero-lbl">Base de recetas</div>
+    <div class="hero-val" id="home-hero-val">0 recetas</div>
+    <div class="hero-sub">Buscá por nombre, ingrediente o dieta</div>
+  </div>
+  <div class="kpi-grid" id="home-kpis"></div>
+  <div class="section"><div class="section-title">Te puede servir hoy</div><div id="home-destacadas"></div></div>
+  <div class="section" style="margin-top:14px"><div class="section-title">Hechas recientemente</div><div id="home-hechas-recientes"></div></div>
+</div>
+
+<!-- RECETAS -->
+<div class="page" id="page-recetas">
+  <div class="header"><div style="flex:1"><div class="header-title">📖 Recetas</div><div class="header-sub" id="recetas-sub">Buscá lo que quieras cocinar</div></div></div>
+  <div class="section">
+    <input class="input" id="recetas-buscar" placeholder="🔎 Buscar por nombre o ingrediente..." oninput="renderListaRecetas()">
+  </div>
+  <div class="section pill-row" id="recetas-categorias" style="margin-top:10px"></div>
+  <div class="section pill-row" id="recetas-dietas" style="margin-top:8px"></div>
+  <div class="section" id="recetas-lista" style="margin-top:10px"></div>
+</div>
+
+<!-- DETALLE DE RECETA -->
+<div class="page" id="page-receta-detalle">
+  <div class="header">
+    <button class="btn-icon" onclick="volverDeReceta()">←</button>
+    <div style="flex:1"><div class="header-title" id="rd-titulo">Receta</div><div class="header-sub" id="rd-meta">—</div></div>
+    <button class="btn-icon" id="rd-fav-btn" onclick="toggleFavoritaActual()">🤍</button>
+  </div>
+  <div class="section" id="rd-foto-wrap"></div>
+  <div class="section" id="rd-tags"></div>
+  <div class="section" style="margin-top:10px">
+    <button class="btn-primary" onclick="marcarRecetaComoHecha()">✅ Marcar como hecha</button>
+    <button class="btn-secondary" onclick="agregarIngredientesALista()">🛒 Agregar ingredientes a la lista de compras</button>
+    <button class="btn-secondary" onclick="abrirVideoReceta()">▶️ Buscar video real en YouTube</button>
+  </div>
+  <div class="section" style="margin-top:10px"><div class="section-title">Ingredientes</div><div id="rd-ingredientes"></div></div>
+  <div class="section" style="margin-top:14px"><div class="section-title">Paso a paso</div><div id="rd-pasos"></div></div>
+  <div class="section" id="rd-tip-wrap" style="margin-top:14px"></div>
+  <div class="section" id="rd-editar-wrap" style="margin-top:14px"></div>
+</div>
+
+<!-- MIS RECETAS -->
+<div class="page" id="page-mis-recetas">
+  <div class="header">
+    <button class="btn-icon" onclick="navGo('mas')">←</button>
+    <div style="flex:1"><div class="header-title">📝 Mis recetas</div><div class="header-sub">Las que armaste vos, con tus fotos</div></div>
+  </div>
+  <div class="section"><button class="btn-primary" onclick="abrirFormReceta(null)">+ Agregar mi receta</button></div>
+  <div class="section" style="margin-top:6px" id="mis-recetas-lista"></div>
+</div>
+
+<!-- FORM RECETA PROPIA -->
+<div class="page" id="page-form-receta">
+  <div class="header">
+    <button class="btn-icon" onclick="navGo('mis-recetas')">←</button>
+    <div style="flex:1"><div class="header-title" id="fr-titulo">Nueva receta</div></div>
+  </div>
+  <div class="section">
+    <div class="foto-preview" id="fr-foto-preview">📷 Sin foto</div>
+    <label class="btn-secondary" style="display:block;text-align:center;cursor:pointer">
+      📷 Sacar o elegir foto
+      <input type="file" accept="image/*" capture="environment" id="fr-foto-input" style="display:none" onchange="onFotoRecetaSeleccionada(event)">
+    </label>
+    <div class="field-wrap" style="margin-top:14px"><div class="field-label">Nombre de la receta</div><input class="input" id="fr-nombre" placeholder="Ej: Tarta de la abuela"></div>
+    <div class="field-wrap"><div class="field-label">Categoría</div><select class="input" id="fr-categoria"></select></div>
+    <div class="field-wrap"><div class="field-label">Dietas que cumple</div><div class="pill-row" id="fr-dietas-pills"></div></div>
+    <div class="field-wrap"><div class="field-label">Tiempo / Porciones</div>
+      <div style="display:flex;gap:8px"><input class="input" id="fr-tiempo" placeholder="Ej: 40 min"><input class="input" id="fr-porciones" placeholder="Ej: 4 porciones"></div>
+    </div>
+    <div class="field-wrap"><div class="field-label">Ingredientes (uno por línea)</div><textarea class="input" id="fr-ingredientes" rows="6" style="width:100%;resize:vertical" placeholder="200g de harina&#10;2 huevos&#10;..."></textarea></div>
+    <div class="field-wrap"><div class="field-label">Paso a paso (uno por línea)</div><textarea class="input" id="fr-pasos" rows="8" style="width:100%;resize:vertical" placeholder="Mezclar la harina con los huevos&#10;..."></textarea></div>
+    <button class="btn-primary" onclick="guardarRecetaPropia()">Guardar receta</button>
+    <button class="btn-danger" id="fr-borrar-btn" style="display:none" onclick="borrarRecetaPropiaActual()">Eliminar esta receta</button>
+    <button class="btn-ghost" onclick="navGo('mis-recetas')">Cancelar</button>
+  </div>
+</div>
+
+<!-- RECETAS HECHAS -->
+<div class="page" id="page-hechas">
+  <div class="header">
+    <button class="btn-icon" onclick="navGo('mas')">←</button>
+    <div style="flex:1"><div class="header-title">✅ Recetas hechas</div><div class="header-sub">Tu historial de cocina</div></div>
+  </div>
+  <div class="section" id="hechas-lista"></div>
+</div>
+
+<!-- LISTA DE COMPRAS -->
+<div class="page" id="page-compras">
+  <div class="header"><div style="flex:1"><div class="header-title">🛒 Lista de compras</div><div class="header-sub" id="compras-sub">0 ítems</div></div>
+    <button class="btn-icon" onclick="limpiarComprados()">🧹</button>
+  </div>
+  <div class="section">
+    <div style="display:flex;gap:8px">
+      <input class="input" id="compras-nuevo" placeholder="Agregar ítem..." onkeydown="if(event.key==='Enter')agregarItemCompra()">
+      <button class="btn-secondary" style="width:auto;padding:13px 18px;margin:0" onclick="agregarItemCompra()">+</button>
+    </div>
+  </div>
+  <div class="section" style="margin-top:6px" id="compras-lista"></div>
+</div>
+
+<!-- LUGARES -->
+<div class="page" id="page-lugares">
+  <div class="header"><div style="flex:1"><div class="header-title">📍 Lugares</div><div class="header-sub">Restoranes, heladerías y cafés reales cerca tuyo</div></div></div>
+  <div class="section pill-row" id="lugares-tabs"></div>
+  <div id="lugares-tab-cercanos">
+    <div class="section pill-row" id="lugares-categorias" style="margin-top:10px"></div>
+    <div class="section" style="margin-top:10px"><button class="btn-primary" onclick="buscarLugaresCercanos()">🔎 Buscar cerca de mí</button></div>
+    <div class="section" style="margin-top:6px" id="lugares-resultados"></div>
+  </div>
+  <div id="lugares-tab-ranking" style="display:none">
+    <div class="section" style="margin-top:10px"><div class="card" style="font-size:11px;color:var(--text3)">Este ranking es tuyo — lo armás vos calificando los lugares que visitás. No mostramos rankings globales inventados, porque no tenemos datos reales para eso.</div></div>
+    <div class="section" id="mi-ranking-lista" style="margin-top:6px"></div>
+  </div>
+</div>
+
+<!-- MAS -->
+<div class="page" id="page-mas">
+  <div class="header"><div style="flex:1"><div class="header-title">📋 Más</div></div></div>
+  <div class="section">
+    <div class="row-item" onclick="navGo('mis-recetas')"><div class="row-icon" style="background:rgba(249,115,22,.15)">📝</div><div class="row-main"><div class="row-title">Mis recetas</div><div class="row-sub">Las que armaste vos, con foto</div></div></div>
+    <div class="row-item" onclick="navGo('hechas')"><div class="row-icon" style="background:rgba(34,197,94,.15)">✅</div><div class="row-main"><div class="row-title">Recetas hechas</div><div class="row-sub">Tu historial de cocina</div></div></div>
+    <div class="row-item" onclick="abrirModalPerfil()"><div class="row-icon" style="background:rgba(168,85,247,.15)">👤</div><div class="row-main"><div class="row-title">Mi perfil</div><div class="row-sub">Usuario</div></div></div>
+    <div class="row-item" onclick="toggleHuella()"><div class="row-icon" style="background:rgba(16,185,129,.15)">👆</div><div class="row-main"><div class="row-title" id="huella-toggle-titulo">Activar huella / Face ID</div></div></div>
+    <div class="row-item" onclick="exportarBackup()"><div class="row-icon" style="background:rgba(34,197,94,.15)">📦</div><div class="row-main"><div class="row-title">Exportar backup</div><div class="row-sub">Guardar todo en un archivo encriptado</div></div></div>
+    <label class="row-item" style="display:flex">
+      <div class="row-icon" style="background:rgba(14,165,233,.15)">📥</div>
+      <div class="row-main"><div class="row-title">Sumar backup</div><div class="row-sub">Trae los datos de otro dispositivo, sin borrar los tuyos</div></div>
+      <input type="file" accept=".figcocina" style="display:none" onchange="importarBackup(event)">
+    </label>
+    <div class="row-item" onclick="cerrarSesion()"><div class="row-icon" style="background:rgba(248,113,113,.15)">🔒</div><div class="row-main"><div class="row-title">Cerrar sesión</div></div></div>
+  </div>
+</div>
+
+<!-- MODAL: PERFIL -->
+<div class="modal-overlay" id="modal-perfil" onclick="if(event.target===this)cerrarModal('perfil')">
+  <div class="modal">
+    <div class="modal-title">👤 Mi perfil</div>
+    <div class="field-wrap"><div class="field-label">Usuario</div><input class="input" id="perfil-nombre"></div>
+    <button class="btn-primary" onclick="guardarPerfil()">Guardar</button>
+    <button class="btn-ghost" onclick="cerrarModal('perfil')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: MARCAR COMO HECHA -->
+<div class="modal-overlay" id="modal-marcar-hecha" onclick="if(event.target===this)cerrarModal('marcar-hecha')">
+  <div class="modal">
+    <div class="modal-title">✅ Marcar como hecha</div>
+    <div class="foto-preview" id="mh-foto-preview">📷 Sin foto (opcional)</div>
+    <label class="btn-secondary" style="display:block;text-align:center;cursor:pointer">
+      📷 Sacar o elegir foto
+      <input type="file" accept="image/*" capture="environment" id="mh-foto-input" style="display:none" onchange="onFotoHechaSeleccionada(event)">
+    </label>
+    <div class="field-wrap" style="margin-top:14px"><div class="field-label">Nota (opcional)</div><textarea class="input" id="mh-nota" rows="2" style="width:100%;resize:vertical" placeholder="Cómo te salió, qué le cambiarías..."></textarea></div>
+    <button class="btn-primary" onclick="guardarRecetaHecha()">Guardar</button>
+    <button class="btn-ghost" onclick="cerrarModal('marcar-hecha')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: CALIFICAR LUGAR -->
+<div class="modal-overlay" id="modal-calificar-lugar" onclick="if(event.target===this)cerrarModal('calificar-lugar')">
+  <div class="modal">
+    <div class="modal-title">⭐ Calificar lugar</div>
+    <div class="field-wrap"><div class="field-label" id="cl-nombre" style="color:var(--text);font-size:15px;font-weight:700;text-transform:none;letter-spacing:0"></div></div>
+    <div class="field-wrap"><div class="field-label">Tu calificación</div><div class="star-row" id="cl-estrellas"></div></div>
+    <div class="field-wrap"><div class="field-label">Notas (opcional)</div><textarea class="input" id="cl-notas" rows="2" style="width:100%;resize:vertical" placeholder="Qué pediste, qué te gustó..."></textarea></div>
+    <button class="btn-primary" onclick="guardarCalificacionLugar()">Guardar en mi ranking</button>
+    <button class="btn-ghost" onclick="cerrarModal('calificar-lugar')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL: IMPORTAR BACKUP -->
+<div class="modal-overlay" id="modal-importar-backup" onclick="if(event.target===this)cerrarModal('importar-backup')">
+  <div class="modal">
+    <div class="modal-title">📥 Sumar backup</div>
+    <div class="field-wrap"><div class="field-label" style="opacity:.75;font-weight:400">Este backup se va a sumar a lo que ya tenés en este dispositivo — no se borra nada existente.</div></div>
+    <div class="field-wrap"><div class="field-label">Contraseña con la que se exportó ese backup</div><input type="password" class="input" id="imp-pass" placeholder="Contraseña"></div>
+    <div id="imp-err" style="display:none;color:#f87171;font-size:13px;margin:-8px 0 12px"></div>
+    <button class="btn-primary" onclick="confirmarImportarBackup()">Sumar datos</button>
+    <button class="btn-ghost" onclick="cerrarModal('importar-backup')">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CRIPTO — AES-256-GCM + PBKDF2 (mismo esquema probado en Salud/Ingeniería/Finanzas)
+// ═══════════════════════════════════════════════════════════════
+function _bufToB64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+function _b64ToBuf(b64){ const bin=atob(b64); const buf=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) buf[i]=bin.charCodeAt(i); return buf; }
+async function _deriveKey(pass, saltB64){
+  const salt=_b64ToBuf(saltB64);
+  const baseKey=await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations:300000, hash:'SHA-256' },
+    baseKey, { name:'AES-GCM', length:256 }, true, ['encrypt','decrypt']
+  );
+}
+async function _encryptJSON(obj, key){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const data=new TextEncoder().encode(JSON.stringify(obj));
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, data);
+  return { iv:_bufToB64(iv), data:_bufToB64(cipher) };
+}
+async function _decryptJSON(blob, key){
+  const iv=_b64ToBuf(blob.iv);
+  const data=_b64ToBuf(blob.data);
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, data);
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AUTH — perfil único, encriptado (claves con prefijo figcocina_ para no
+// colisionar con otras apps de Frigurso que comparten el mismo origen)
+// ═══════════════════════════════════════════════════════════════
+let _key=null;
+let DB=null;
+
+function _dbVacia(){
+  return {
+    perfil:{nombre:''},
+    favoritas:[],
+    misRecetas:[],
+    hechas:[],
+    misLugares:[],
+    listaCompras:[],
+    ultimoBackup:null,
+  };
+}
+async function save(){
+  if(!_key||!DB) return;
+  const blob=await _encryptJSON(DB, _key);
+  localStorage.setItem('figcocina_blob', JSON.stringify(blob));
+}
+function hideErrAuth(id){ document.getElementById(id).style.display='none'; }
+function showErrAuth(id,msg){ const el=document.getElementById(id); el.textContent=msg; el.style.display='block'; }
+
+function initAuth(){
+  const tieneBlob=!!localStorage.getItem('figcocina_blob');
+  document.getElementById('auth-crear').style.display='none';
+  document.getElementById('auth-ingresar').style.display='none';
+  if(!tieneBlob){
+    document.getElementById('auth-sub').textContent='Creá tu perfil para empezar';
+    document.getElementById('auth-crear').style.display='block';
+    return;
+  }
+  document.getElementById('auth-sub').textContent='Ingresá tu contraseña';
+  document.getElementById('ai-nombre').textContent=localStorage.getItem('figcocina_nombre')||'';
+  document.getElementById('auth-ingresar').style.display='block';
+  actualizarBotonHuella();
+}
+async function crearCuenta(){
+  hideErrAuth('ac-err');
+  const nombre=document.getElementById('ac-nombre').value.trim();
+  const pass=document.getElementById('ac-pass').value;
+  const pass2=document.getElementById('ac-pass2').value;
+  if(!nombre){ showErrAuth('ac-err','Ingresá tu usuario'); return; }
+  if(pass.length<6){ showErrAuth('ac-err','La contraseña debe tener al menos 6 caracteres'); return; }
+  if(pass!==pass2){ showErrAuth('ac-err','Las contraseñas no coinciden'); return; }
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const saltB64=_bufToB64(salt);
+  const key=await _deriveKey(pass, saltB64);
+  DB=_dbVacia();
+  DB.perfil.nombre=nombre;
+  _key=key;
+  localStorage.setItem('figcocina_salt', saltB64);
+  localStorage.setItem('figcocina_nombre', nombre);
+  await save();
+  onDesbloqueado();
+}
+function _msEsperaPorIntentos(intentos){ if(intentos<3) return 0; return Math.min(30000, 1000*Math.pow(2,intentos-3)); }
+async function ingresar(){
+  hideErrAuth('ai-err');
+  const intentos=parseInt(localStorage.getItem('figcocina_intentos')||'0');
+  const espera=_msEsperaPorIntentos(intentos);
+  if(espera>0){ showErrAuth('ai-err','Demasiados intentos — esperá '+Math.ceil(espera/1000)+'s e intentá de nuevo'); return; }
+  const pass=document.getElementById('ai-pass').value;
+  if(!pass){ showErrAuth('ai-err','Ingresá tu contraseña'); return; }
+  try{
+    const saltB64=localStorage.getItem('figcocina_salt');
+    const key=await _deriveKey(pass, saltB64);
+    const blob=JSON.parse(localStorage.getItem('figcocina_blob'));
+    const data=await _decryptJSON(blob, key);
+    _key=key; DB=data;
+    localStorage.removeItem('figcocina_intentos');
+    onDesbloqueado();
+  }catch(e){
+    localStorage.setItem('figcocina_intentos', String(intentos+1));
+    showErrAuth('ai-err','Contraseña incorrecta');
+  }
+}
+async function registrarHuella(){
+  const challenge=crypto.getRandomValues(new Uint8Array(32));
+  return navigator.credentials.create({
+    publicKey:{
+      challenge,
+      rp:{name:'Frigurso Cocina'},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)), name:(DB.perfil.nombre||'usuario'), displayName:(DB.perfil.nombre||'Usuario')},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform', userVerification:'required'},
+      timeout:60000,
+    }
+  });
+}
+async function verificarHuella(credIdB64){
+  const challenge=crypto.getRandomValues(new Uint8Array(32));
+  const credId=_b64ToBuf(credIdB64);
+  return navigator.credentials.get({ publicKey:{challenge, allowCredentials:[{id:credId,type:'public-key'}], userVerification:'required', timeout:60000} });
+}
+async function toggleHuella(){
+  if(localStorage.getItem('figcocina_passkey')){
+    if(!confirm('¿Desactivar el acceso por huella en este dispositivo?')) return;
+    localStorage.removeItem('figcocina_passkey');
+    localStorage.removeItem('figcocina_unlock_shortcut');
+    actualizarBotonHuella();
+    toast('Huella desactivada');
+    return;
+  }
+  if(!window.PublicKeyCredential){ toast('Este dispositivo no soporta huella/Face ID'); return; }
+  try{
+    const cred=await registrarHuella();
+    const credIdB64=_bufToB64(new Uint8Array(cred.rawId));
+    const rawKey=await crypto.subtle.exportKey('raw', _key);
+    localStorage.setItem('figcocina_passkey', credIdB64);
+    localStorage.setItem('figcocina_unlock_shortcut', _bufToB64(new Uint8Array(rawKey)));
+    actualizarBotonHuella();
+    toast('👆 Huella activada');
+  }catch(e){ toast('No se pudo activar la huella'); }
+}
+async function ingresarConHuella(){
+  const credId=localStorage.getItem('figcocina_passkey');
+  if(!credId) return;
+  try{
+    await verificarHuella(credId);
+    const rawKeyB64=localStorage.getItem('figcocina_unlock_shortcut');
+    const rawKey=_b64ToBuf(rawKeyB64);
+    _key=await crypto.subtle.importKey('raw', rawKey, {name:'AES-GCM'}, true, ['encrypt','decrypt']);
+    const blob=JSON.parse(localStorage.getItem('figcocina_blob'));
+    DB=await _decryptJSON(blob, _key);
+    onDesbloqueado();
+  }catch(e){ toast('No se pudo verificar la huella'); }
+}
+function actualizarBotonHuella(){
+  const activo=!!localStorage.getItem('figcocina_passkey');
+  const t=document.getElementById('huella-toggle-titulo');
+  if(t) t.textContent=activo?'Desactivar huella / Face ID':'Activar huella / Face ID';
+  const btn=document.getElementById('btn-huella-login');
+  if(btn) btn.style.display=activo?'':'none';
+}
+function olvideContrasena(){
+  if(!confirm('Si olvidaste tu contraseña no hay forma de recuperar tus datos. ¿Querés borrar todo y empezar de nuevo?')) return;
+  ['figcocina_blob','figcocina_salt','figcocina_nombre','figcocina_passkey','figcocina_unlock_shortcut','figcocina_intentos'].forEach(k=>localStorage.removeItem(k));
+  toast('Se borraron los datos — creá un perfil nuevo');
+  initAuth();
+}
+function cerrarSesion(){
+  _key=null; DB=null;
+  document.getElementById('navbar').style.display='none';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-home').classList.add('active');
+  document.getElementById('ai-pass').value='';
+  initAuth();
+  document.getElementById('auth-screen').style.display='flex';
+}
+function onDesbloqueado(){
+  document.getElementById('auth-screen').style.display='none';
+  mostrarSplashBienvenida();
+}
+function mostrarSplashBienvenida(){
+  const nombre=(DB.perfil&&DB.perfil.nombre)||'';
+  document.getElementById('splash-saludo').textContent=nombre?('¡Bienvenido, '+nombre+'!'):'¡Bienvenido!';
+  document.getElementById('splash-screen').style.display='flex';
+}
+function entrarDesdeSplash(){
+  document.getElementById('splash-screen').style.display='none';
+  document.getElementById('navbar').style.display='flex';
+  actualizarBotonHuella();
+  renderHome();
+  history.replaceState({page:'home'},'','');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════════
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let _toastT;
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(_toastT); _toastT=setTimeout(()=>el.classList.remove('show'),2600); }
+function fechaHoy(){ const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); }
+function fmtFechaHora(ts){ const d=new Date(ts); return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function _haversineM(lat1,lon1,lat2,lon2){
+  const R=6371000;
+  const dLat=(lat2-lat1)*Math.PI/180, dLon=(lon2-lon1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function _fotoDesdeArchivo(file, maxSize, cb){
+  const reader=new FileReader();
+  reader.onload=(ev)=>{
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.width,h=img.height;
+      if(w>h&&w>maxSize){h=h*maxSize/w;w=maxSize;} else if(h>maxSize){w=w*maxSize/h;h=maxSize;}
+      const canvas=document.createElement('canvas');
+      canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      cb(canvas.toDataURL('image/jpeg',0.75));
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NAVEGACION + HISTORY API
+// ═══════════════════════════════════════════════════════════════
+let _pagActual='home';
+let _poppingState=false;
+const PAGE_RENDER_FN={
+  home:renderHome, recetas:renderListaRecetas, 'receta-detalle':()=>{},
+  'mis-recetas':renderMisRecetas, 'form-receta':()=>{}, hechas:renderHechas,
+  compras:renderCompras, lugares:renderLugares, mas:()=>{},
+};
+function navGo(page,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target=document.getElementById('page-'+page);
+  if(target) target.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const navBtn=btn||document.getElementById('nav-'+page);
+  if(navBtn && navBtn.classList) navBtn.classList.add('active');
+  _pagActual=page;
+  const fn=PAGE_RENDER_FN[page];
+  if(fn) fn();
+  window.scrollTo(0,0);
+  if(!_poppingState && page!=='home') history.pushState({page},'','');
+}
+function abrirModal(id){ document.getElementById('modal-'+id).classList.add('open'); if(!_poppingState) history.pushState({modal:id},'',''); }
+function cerrarModal(id){ document.getElementById('modal-'+id).classList.remove('open'); if(!_poppingState) history.back(); }
+window.addEventListener('popstate', e=>{
+  _poppingState=true;
+  const openModal=document.querySelector('.modal-overlay.open');
+  if(openModal){ openModal.classList.remove('open'); }
+  else if(!e.state || e.state.page==='home'){ if(_pagActual!=='home') navGo('home', document.getElementById('nav-home')); }
+  else if(e.state.page && e.state.page!==_pagActual){ navGo(e.state.page, document.getElementById('nav-'+e.state.page)); }
+  _poppingState=false;
+});
+
+// ═══════════════════════════════════════════════════════════════
+// CATEGORIAS Y DIETAS
+// ═══════════════════════════════════════════════════════════════
+const CATEGORIAS=[
+  {id:'pastas',nombre:'🍝 Pastas'},
+  {id:'carnes',nombre:'🥩 Carnes'},
+  {id:'pollo',nombre:'🍗 Pollo'},
+  {id:'pescados',nombre:'🐟 Pescados y mariscos'},
+  {id:'parrilla',nombre:'🔥 Parrilla'},
+  {id:'panaderia',nombre:'🍞 Panadería'},
+  {id:'reposteria',nombre:'🍰 Repostería'},
+  {id:'ensaladas',nombre:'🥗 Ensaladas'},
+  {id:'sopas',nombre:'🍲 Sopas y guisos'},
+  {id:'entradas',nombre:'🍢 Entradas'},
+  {id:'desayuno',nombre:'🥞 Desayuno y meriendas'},
+  {id:'vegano',nombre:'🌱 Vegano y vegetariano'},
+  {id:'singluten',nombre:'🌾 Sin TACC'},
+  {id:'argentina',nombre:'🇦🇷 Argentina'},
+  {id:'salsas',nombre:'🥣 Salsas'},
+];
+function categoriaIcono(id){ const c=CATEGORIAS.find(x=>x.id===id); return c?c.nombre.split(' ')[0]:'🍽️'; }
+function categoriaNombre(id){ const c=CATEGORIAS.find(x=>x.id===id); return c?c.nombre.replace(/^\S+\s/,''):'Otra'; }
+const DIETAS=[
+  {id:'vegano',nombre:'🌱 Vegano'},
+  {id:'vegetariano',nombre:'🥬 Vegetariano'},
+  {id:'sinTACC',nombre:'🌾 Sin TACC'},
+  {id:'sinLactosa',nombre:'🥛 Sin lactosa'},
+];
+
+// ═══════════════════════════════════════════════════════════════
+// BASE DE RECETAS (v1 -- arranca con un lote real y variado, pensada para
+// seguir creciendo con el tiempo, no "todas las recetas del mundo")
+// ═══════════════════════════════════════════════════════════════
+const RECETAS=[
+{id:'tallarines-bolognesa',nombre:'Tallarines con salsa bolognesa',categoria:'pastas',dietas:[],tiempo:'45 min',porciones:'4 porciones',ingredientes:['400g de tallarines','400g de carne picada','1 cebolla','1 zanahoria','1 rama de apio','2 dientes de ajo','400g de tomate triturado','1 copa de vino tinto (opcional)','Aceite de oliva, sal y pimienta','Queso rallado para servir'],pasos:['Picar bien fino la cebolla, la zanahoria, el apio y el ajo.','Rehogar en aceite de oliva hasta que estén blandos, unos 8 minutos.','Agregar la carne picada y cocinar hasta que se dore, desarmando los grumos.','Si usás vino, agregarlo y dejar que se evapore el alcohol 2 minutos.','Incorporar el tomate triturado, sal y pimienta. Tapar y cocinar a fuego bajo 25 minutos.','Cocinar los tallarines en agua con sal según el paquete.','Escurrir la pasta y mezclar con la salsa. Servir con queso rallado.']},
+{id:'noquis-papa',nombre:'Ñoquis de papa caseros',categoria:'pastas',dietas:['vegetariano'],tiempo:'1 hora',porciones:'4 porciones',ingredientes:['1kg de papas','250g de harina 0000 aprox','1 huevo','Sal a gusto','Salsa a elección para acompañar'],pasos:['Hervir las papas con cáscara hasta que estén tiernas.','Pelarlas en caliente y pisarlas bien hasta que quede puré sin grumos.','Dejar entibiar, agregar el huevo, sal y la harina de a poco, uniendo sin amasar de más.','Formar bastones finos sobre la mesada enharinada y cortar en trozos de 2cm.','Marcar cada ñoqui con un tenedor si se quiere.','Cocinar en agua hirviendo con sal: están listos cuando flotan (2-3 minutos).','Escurrir y mezclar con la salsa elegida.'],tip:'Si la masa queda pegajosa, agregá harina de a poco — cuanta menos harina uses, más livianos quedan.'},
+{id:'pesto-genovese',nombre:'Pasta al pesto genovese',categoria:'pastas',dietas:['vegetariano'],tiempo:'20 min',porciones:'4 porciones',ingredientes:['400g de pasta corta','2 tazas de hojas de albahaca fresca','1/2 taza de aceite de oliva','1/3 taza de piñones o nueces','1/2 taza de queso parmesano rallado','2 dientes de ajo','Sal a gusto'],pasos:['Cocinar la pasta en agua con sal según el paquete.','Mientras tanto, procesar la albahaca, el ajo, los piñones y una pizca de sal.','Con el procesador en marcha, agregar el aceite de oliva en hilo hasta formar una pasta cremosa.','Incorporar el parmesano rallado y mezclar.','Escurrir la pasta reservando un poco del agua de cocción.','Mezclar la pasta caliente con el pesto, agregando agua de cocción si hace falta para que quede cremoso.']},
+{id:'ravioles-ricota-espinaca',nombre:'Ravioles de ricota y espinaca',categoria:'pastas',dietas:['vegetariano'],tiempo:'1 hora 15 min',porciones:'4 porciones',ingredientes:['300g de harina 0000','3 huevos','500g de ricota','200g de espinaca cocida y picada','Nuez moscada, sal y pimienta','Salsa de manteca y salvia o tomate'],pasos:['Formar la masa con la harina y 2 huevos, amasar 10 minutos y dejar descansar 30 minutos tapada.','Mezclar la ricota escurrida con la espinaca, nuez moscada, sal y pimienta.','Estirar la masa bien fina en dos láminas.','Colocar cucharadas del relleno separadas sobre una lámina, pincelar los bordes con huevo batido.','Cubrir con la otra lámina, presionar entre cada relleno y cortar los ravioles.','Cocinar en agua hirviendo con sal 3-4 minutos, hasta que floten.','Servir con manteca derretida y salvia, o salsa de tomate.']},
+{id:'milanesa-napolitana',nombre:'Milanesas a la napolitana',categoria:'carnes',dietas:[],tiempo:'45 min',porciones:'4 porciones',ingredientes:['4 milanesas de carne (nalga o peceto)','2 huevos','Pan rallado c/n','Sal y pimienta','200g de salsa de tomate','200g de jamón cocido','200g de queso mozzarella','Orégano'],pasos:['Salpimentar las milanesas.','Pasar cada una por huevo batido y luego por pan rallado, presionando bien.','Freír en aceite bien caliente hasta dorar de ambos lados, o cocinar al horno a 200°C 15 minutos por lado.','Colocar las milanesas en una fuente para horno.','Cubrir cada una con salsa de tomate, una feta de jamón y mozzarella.','Llevar al horno a 200°C hasta que el queso se derrita, 10-15 minutos.','Espolvorear con orégano y servir caliente.']},
+{id:'matambre-a-la-pizza',nombre:'Matambre a la pizza',categoria:'carnes',dietas:[],tiempo:'40 min',porciones:'4 porciones',ingredientes:['1 matambre de 1kg aprox','200g de salsa de tomate','200g de queso mozzarella','Orégano','Aceite, sal y pimienta'],pasos:['Salpimentar el matambre y sellarlo en una plancha o sartén grande de ambos lados.','Colocarlo en una fuente para horno.','Cubrir con la salsa de tomate y el queso mozzarella.','Espolvorear con orégano.','Llevar al horno a 200°C hasta que el queso gratine, unos 15-20 minutos.','Cortar en tiras y servir.']},
+{id:'carbonada-criolla',nombre:'Carbonada criolla',categoria:'carnes',dietas:['sinTACC','sinLactosa'],tiempo:'1 hora 30 min',porciones:'6 porciones',ingredientes:['800g de carne para guiso en cubos','2 cebollas','2 pimientos','3 papas','2 batatas','1 zanahoria','400g de zapallo','2 choclos en rodajas','400g de tomate triturado','2 duraznos (opcional)','Caldo de verdura','Aceite, sal, pimentón y comino'],pasos:['Rehogar la cebolla y el pimiento picados en aceite hasta que estén tiernos.','Agregar la carne y dorarla de todos lados.','Sumar el tomate triturado, pimentón y comino, y cocinar 5 minutos.','Cubrir con caldo y cocinar tapado a fuego bajo 40 minutos.','Agregar las papas, batatas, zanahoria y zapallo en trozos, y cocinar 20 minutos más.','Sumar el choclo en rodajas y los duraznos si se usan, cocinar 10 minutos más.','Ajustar sal y servir bien caliente.']},
+{id:'osobuco-vino-tinto',nombre:'Osobuco al vino tinto',categoria:'carnes',dietas:['sinTACC','sinLactosa'],tiempo:'2 horas',porciones:'4 porciones',ingredientes:['4 trozos de osobuco','1 cebolla','1 zanahoria','1 rama de apio','2 dientes de ajo','1 taza de vino tinto','400g de tomate triturado','Caldo de carne c/n','Aceite, sal, pimienta y laurel'],pasos:['Salpimentar el osobuco y sellarlo en aceite bien caliente de ambos lados. Reservar.','En la misma olla, rehogar la cebolla, zanahoria, apio y ajo picados.','Volver a colocar la carne, agregar el vino y dejar reducir 3 minutos.','Sumar el tomate triturado, laurel y caldo hasta cubrir.','Tapar y cocinar a fuego bajo 1 hora y media, hasta que la carne se separe del hueso.','Servir con el jugo de cocción, acompañado de puré o polenta.']},
+{id:'pollo-horno-papas',nombre:'Pollo al horno con papas',categoria:'pollo',dietas:['sinTACC','sinLactosa'],tiempo:'1 hora 15 min',porciones:'4 porciones',ingredientes:['1 pollo entero o presas','1kg de papas','4 dientes de ajo','Romero o tomillo','Jugo de 1 limón','Aceite de oliva, sal y pimienta'],pasos:['Precalentar el horno a 200°C.','Salpimentar el pollo y frotarlo con ajo picado, jugo de limón, aceite y hierbas.','Cortar las papas en gajos y condimentarlas con aceite, sal y pimienta.','Colocar el pollo y las papas en una fuente para horno.','Cocinar 1 hora aproximadamente, hasta que el pollo esté dorado y las papas tiernas, dando vuelta a mitad de cocción.']},
+{id:'pollo-cacciatora',nombre:'Pollo a la cacciatora',categoria:'pollo',dietas:['sinTACC','sinLactosa'],tiempo:'50 min',porciones:'4 porciones',ingredientes:['4 presas de pollo','1 cebolla','1 pimiento','200g de champiñones','400g de tomate triturado','1/2 taza de vino blanco','Aceite, sal, pimienta y orégano'],pasos:['Salpimentar el pollo y dorarlo en aceite de ambos lados. Reservar.','En la misma sartén, rehogar la cebolla y el pimiento picados.','Agregar los champiñones fileteados y cocinar 5 minutos.','Sumar el vino y dejar reducir.','Incorporar el tomate triturado y orégano, volver a colocar el pollo.','Tapar y cocinar a fuego bajo 25-30 minutos, hasta que el pollo esté cocido.']},
+{id:'suprema-rellena',nombre:'Suprema de pollo rellena',categoria:'pollo',dietas:[],tiempo:'50 min',porciones:'4 porciones',ingredientes:['4 supremas de pollo','4 fetas de jamón cocido','4 fetas de queso','2 huevos','Pan rallado c/n','Sal, pimienta y palillos'],pasos:['Abrir cada suprema al medio tipo libro y aplanar un poco.','Salpimentar y colocar una feta de jamón y una de queso en cada una.','Cerrar y asegurar con palillos.','Pasar por huevo batido y luego por pan rallado.','Freír en aceite caliente o cocinar al horno a 200°C 25 minutos, hasta dorar.','Retirar los palillos antes de servir.']},
+{id:'pollo-curry',nombre:'Pollo al curry',categoria:'pollo',dietas:['sinTACC'],tiempo:'40 min',porciones:'4 porciones',ingredientes:['600g de pollo en cubos','1 cebolla','2 dientes de ajo','1 cucharada de curry en polvo','400ml de leche de coco','Aceite, sal y arroz para acompañar'],pasos:['Rehogar la cebolla y el ajo picados en aceite hasta transparentar.','Agregar el pollo y dorarlo de todos lados.','Espolvorear el curry y cocinar 1 minuto para que libere aroma.','Sumar la leche de coco y cocinar a fuego bajo 20 minutos, hasta que espese.','Ajustar sal y servir con arroz.']},
+{id:'salmon-horno-limon',nombre:'Salmón al horno con limón',categoria:'pescados',dietas:['sinTACC','sinLactosa'],tiempo:'25 min',porciones:'4 porciones',ingredientes:['4 filetes de salmón','1 limón','2 dientes de ajo','Eneldo o perejil','Aceite de oliva, sal y pimienta'],pasos:['Precalentar el horno a 200°C.','Colocar los filetes en una fuente, salpimentar.','Rociar con aceite de oliva, jugo de limón y ajo picado.','Espolvorear con eneldo o perejil.','Hornear 12-15 minutos, hasta que esté cocido pero jugoso.']},
+{id:'ceviche-pescado',nombre:'Ceviche de pescado blanco',categoria:'pescados',dietas:['sinTACC','sinLactosa'],tiempo:'30 min + reposo',porciones:'4 porciones',ingredientes:['500g de pescado blanco fresco (merluza, corvina)','Jugo de 6 limones','1 cebolla morada','1 ají picante (opcional)','Cilantro fresco','Sal a gusto','Choclo o batata hervida para acompañar'],pasos:['Cortar el pescado en cubos pequeños.','Colocarlo en un bowl con el jugo de limón, cubriendo bien el pescado.','Agregar la cebolla morada fileteada fina, el ají picado y sal.','Dejar marinar en la heladera 15-20 minutos, hasta que el pescado esté "cocido" por el limón (se vuelve opaco).','Agregar cilantro picado antes de servir.','Acompañar con choclo o batata hervida.'],tip:'Usá pescado bien fresco, el ceviche se prepara con el limón "cocinando" la proteína, no con calor.'},
+{id:'merluza-romana',nombre:'Merluza a la romana',categoria:'pescados',dietas:[],tiempo:'30 min',porciones:'4 porciones',ingredientes:['4 filetes de merluza','1 taza de harina','1 huevo','1/2 taza de agua con gas','Sal, pimienta y limón para servir'],pasos:['Salpimentar los filetes.','Batir el huevo con el agua con gas y la harina hasta formar un rebozado liviano.','Pasar cada filete por el rebozado.','Freír en aceite bien caliente hasta dorar de ambos lados.','Escurrir sobre papel absorbente y servir con limón.']},
+{id:'paella-mariscos',nombre:'Paella de mariscos',categoria:'pescados',dietas:['sinTACC','sinLactosa'],tiempo:'1 hora',porciones:'6 porciones',ingredientes:['400g de arroz','500g de mariscos mixtos (mejillones, camarones, calamar)','1 cebolla','1 pimiento rojo','2 dientes de ajo','400g de tomate triturado','Caldo de pescado c/n','Azafrán o colorante','Aceite de oliva, sal'],pasos:['Rehogar la cebolla, el pimiento y el ajo picados en aceite de oliva en una paellera.','Agregar el tomate triturado y cocinar 5 minutos.','Sumar el arroz y mezclar para que tome el sabor.','Agregar el caldo caliente con el azafrán, sin volver a revolver.','Cocinar a fuego medio 15 minutos, agregando los mariscos en los últimos 8-10 minutos según cuánto tarden en cocinarse.','Dejar reposar 5 minutos antes de servir.']},
+{id:'asado-clasico',nombre:'Asado argentino clásico',categoria:'parrilla',dietas:['sinTACC','sinLactosa'],tiempo:'2 horas',porciones:'6 porciones',ingredientes:['2kg de tira de asado','2 chorizos','2 morcillas','Sal gruesa','Chimichurri para acompañar'],pasos:['Encender el fuego con carbón o leña y esperar a que forme brasas parejas (sin llama).','Colocar la carne del lado del hueso hacia el fuego primero.','Salar la carne con sal gruesa.','Cocinar a fuego moderado, dando vuelta pocas veces, entre 1 hora y 1 hora y media según el corte.','Agregar el chorizo y la morcilla en la última media hora.','Dejar reposar unos minutos antes de cortar. Servir con chimichurri.'],tip:'La clave del asado es la paciencia: fuego moderado y constante, nunca llama directa sobre la carne.'},
+{id:'chorizo-morcilla-parrilla',nombre:'Chorizo y morcilla a la parrilla',categoria:'parrilla',dietas:['sinTACC','sinLactosa'],tiempo:'25 min',porciones:'4 porciones',ingredientes:['4 chorizos','4 morcillas','Pan para choripán','Chimichurri o salsa criolla'],pasos:['Pinchar levemente el chorizo para que no explote.','Colocar en la parrilla a fuego moderado.','Cocinar dando vuelta cada 5 minutos, unos 20 minutos en total hasta que estén bien cocidos por dentro.','Servir en pan con chimichurri o salsa criolla.']},
+{id:'provoleta-parrilla',nombre:'Provoleta a la parrilla',categoria:'parrilla',dietas:['vegetariano','sinTACC'],tiempo:'15 min',porciones:'4 porciones',ingredientes:['1 provolone para parrilla (o queso similar firme)','Orégano','Ají molido (opcional)','Aceite de oliva'],pasos:['Colocar el queso directo en una parrilla bien caliente, en una plancha o sartén de hierro.','Cocinar hasta que se dore por debajo y empiece a derretirse por dentro, sin que se rompa.','Dar vuelta con cuidado usando una espátula.','Espolvorear con orégano y ají molido, rociar con un chorrito de aceite de oliva.','Servir de inmediato con pan.']},
+{id:'pollo-al-disco',nombre:'Pollo al disco',categoria:'parrilla',dietas:['sinTACC','sinLactosa'],tiempo:'50 min',porciones:'4 porciones',ingredientes:['1 pollo trozado','2 cebollas','1 pimiento','2 papas','2 tomates','Aceite, sal, pimienta y perejil'],pasos:['Calentar aceite en el disco de arado sobre el fuego.','Dorar las presas de pollo de todos lados. Reservar.','Rehogar la cebolla y el pimiento en el mismo disco.','Agregar las papas en cubos, los tomates picados y volver a colocar el pollo.','Cocinar tapado (o con una tapa improvisada) 30 minutos, revolviendo de vez en cuando.','Espolvorear con perejil antes de servir.']},
+{id:'pan-casero',nombre:'Pan casero básico',categoria:'panaderia',dietas:['vegano'],tiempo:'2 horas 30 min',porciones:'2 panes',ingredientes:['500g de harina 0000','10g de levadura seca','300ml de agua tibia','10g de sal','1 cucharada de aceite'],pasos:['Disolver la levadura en el agua tibia y dejar espumar 10 minutos.','Mezclar la harina con la sal, hacer un hueco y agregar el agua con levadura y el aceite.','Amasar 10 minutos hasta obtener una masa lisa y elástica.','Dejar levar tapada en lugar cálido hasta duplicar el volumen, aproximadamente 1 hora.','Desgasificar, formar los panes y dejar levar de nuevo 30-40 minutos.','Hornear a 200°C 30-35 minutos, hasta que suenen hueco al golpear la base.']},
+{id:'pan-campo-integral',nombre:'Pan de campo integral',categoria:'panaderia',dietas:['vegano'],tiempo:'2 horas 45 min',porciones:'2 panes',ingredientes:['300g de harina integral','200g de harina 0000','10g de levadura seca','320ml de agua tibia','10g de sal','1 cucharada de miel'],pasos:['Disolver la levadura en el agua tibia con la miel y dejar espumar.','Mezclar las harinas con la sal, agregar el agua con levadura.','Amasar 10-12 minutos hasta lograr una masa elástica.','Dejar levar tapada 1 hora, hasta duplicar.','Desgasificar, formar un bollo o baguettes, dejar levar 30 minutos más.','Hornear a 200°C 35-40 minutos.']},
+{id:'focaccia-italiana',nombre:'Focaccia italiana',categoria:'panaderia',dietas:['vegano'],tiempo:'2 horas',porciones:'6 porciones',ingredientes:['500g de harina 0000','10g de levadura seca','350ml de agua tibia','10g de sal','80ml de aceite de oliva','Romero fresco y sal gruesa'],pasos:['Disolver la levadura en el agua tibia y dejar espumar 10 minutos.','Mezclar la harina con la sal, agregar el agua con levadura y la mitad del aceite.','Amasar 8-10 minutos hasta obtener una masa suave.','Dejar levar tapada 1 hora, hasta duplicar el volumen.','Volcar en una fuente aceitada, estirar con los dedos marcando pozos.','Rociar con el resto del aceite, espolvorear romero y sal gruesa.','Dejar levar 20 minutos más y hornear a 220°C 20-25 minutos, hasta dorar.']},
+{id:'pan-sin-tacc',nombre:'Pan casero sin TACC',categoria:'singluten',dietas:['sinTACC','vegano'],tiempo:'1 hora 30 min',porciones:'1 pan',ingredientes:['300g de premezcla de harinas sin TACC (o mezcla de harina de arroz, fécula de mandioca y almidón de maíz)','7g de levadura seca','1 cucharadita de goma xántica','300ml de agua tibia','1 cucharadita de sal','1 cucharada de aceite'],pasos:['Disolver la levadura en el agua tibia y dejar espumar 10 minutos.','Mezclar los secos: harinas, goma xántica y sal.','Agregar el agua con levadura y el aceite, batir bien (la masa sin TACC queda más húmeda, tipo budín).','Verter en un molde para pan enmantecado.','Dejar levar tapado 30-40 minutos.','Hornear a 200°C 40-45 minutos, hasta dorar.'],tip:'Verificá que todos los ingredientes (incluida la levadura) estén certificados sin TACC si cocinás para alguien celíaco.'},
+{id:'flan-casero',nombre:'Flan casero',categoria:'reposteria',dietas:['vegetariano','sinTACC'],tiempo:'1 hora + frío',porciones:'6 porciones',ingredientes:['6 huevos','700ml de leche','150g de azúcar para el flan','150g de azúcar para el caramelo','Esencia de vainilla'],pasos:['Hacer un caramelo con 150g de azúcar y un chorrito de agua hasta que tome color dorado. Volcarlo en un molde y cubrir toda la base.','Batir los huevos con el azúcar y la vainilla, sin espumar demasiado.','Entibiar la leche y agregarla de a poco a los huevos batiendo.','Colar la mezcla y volcarla en el molde caramelizado.','Cocinar a baño maría en el horno a 180°C durante 50-60 minutos, hasta que al pinchar salga limpio.','Dejar enfriar y llevar a la heladera varias horas antes de desmoldar.']},
+{id:'brownies-chocolate',nombre:'Brownies de chocolate',categoria:'reposteria',dietas:['vegetariano'],tiempo:'45 min',porciones:'12 porciones',ingredientes:['200g de chocolate semiamargo','150g de manteca','3 huevos','200g de azúcar','100g de harina','50g de nueces (opcional)'],pasos:['Derretir el chocolate con la manteca a baño maría o en microondas de a intervalos cortos.','Batir los huevos con el azúcar hasta espumar un poco.','Incorporar el chocolate derretido a los huevos batiendo.','Agregar la harina tamizada con movimientos envolventes.','Sumar las nueces si se usan.','Volcar en una fuente enmantecada y hornear a 180°C 20-25 minutos: el centro debe quedar húmedo.']},
+{id:'torta-manzana',nombre:'Torta de manzana',categoria:'reposteria',dietas:['vegetariano'],tiempo:'1 hora',porciones:'8 porciones',ingredientes:['3 manzanas','200g de harina','150g de azúcar','3 huevos','100ml de aceite neutro','1 cucharada de polvo de hornear','Canela a gusto'],pasos:['Pelar y cortar las manzanas en láminas finas.','Batir los huevos con el azúcar hasta espumar.','Agregar el aceite en hilo, batiendo.','Incorporar la harina tamizada con el polvo de hornear y la canela.','Volcar la mitad de la masa en un molde, acomodar la mitad de las manzanas, cubrir con el resto de la masa y terminar con las manzanas restantes encima.','Hornear a 180°C 40-45 minutos, hasta que al pinchar salga limpio.']},
+{id:'alfajores-maicena',nombre:'Alfajores de maicena',categoria:'reposteria',dietas:['vegetariano','sinTACC'],tiempo:'1 hora',porciones:'18 alfajores',ingredientes:['200g de fécula de maíz (maicena)','100g de harina de arroz (o harina común si no es para celíacos)','100g de manteca','100g de azúcar','2 yemas','1 cucharadita de polvo de hornear','Ralladura de limón','Dulce de leche c/n','Coco rallado para decorar'],pasos:['Batir la manteca con el azúcar hasta cremar.','Agregar las yemas y la ralladura de limón.','Incorporar la maicena, la harina y el polvo de hornear tamizados, uniendo sin amasar de más.','Estirar la masa entre papeles con 5mm de espesor y llevar a la heladera 20 minutos.','Cortar círculos y hornear a 180°C 8-10 minutos, sin dejar dorar.','Una vez fríos, unir de a dos con dulce de leche y pasar los bordes por coco rallado.'],tip:'Si es para celíacos, usá harina de arroz certificada sin TACC en vez de harina común.'},
+{id:'budin-de-pan',nombre:'Budín de pan',categoria:'reposteria',dietas:['vegetariano'],tiempo:'1 hora',porciones:'8 porciones',ingredientes:['300g de pan duro','500ml de leche','3 huevos','150g de azúcar','50g de pasas de uva','Canela y ralladura de naranja','Caramelo para el molde'],pasos:['Remojar el pan cortado en trozos con la leche durante 15 minutos.','Procesar o pisar hasta integrar bien.','Agregar los huevos batidos, el azúcar, las pasas, la canela y la ralladura.','Volcar en un molde caramelizado.','Hornear a 180°C a baño maría 45-50 minutos, hasta que esté firme.','Dejar enfriar antes de desmoldar.']},
+{id:'ensalada-cesar',nombre:'Ensalada César con pollo',categoria:'ensaladas',dietas:[],tiempo:'30 min',porciones:'4 porciones',ingredientes:['1 pechuga de pollo','1 lechuga romana','1 taza de croutons','50g de queso parmesano','2 cucharadas de mayonesa','1 diente de ajo','Jugo de 1/2 limón','Anchoas (opcional)'],pasos:['Cocinar la pechuga a la plancha, salpimentada, y cortarla en tiras.','Preparar el aderezo mezclando la mayonesa, ajo picado, jugo de limón y anchoas machacadas si se usan.','Cortar la lechuga en trozos y colocar en una fuente.','Agregar el pollo, los croutons y el parmesano en láminas.','Rociar con el aderezo y mezclar antes de servir.']},
+{id:'ensalada-caprese',nombre:'Ensalada caprese',categoria:'ensaladas',dietas:['vegetariano','sinTACC'],tiempo:'10 min',porciones:'4 porciones',ingredientes:['3 tomates grandes','250g de mozzarella fresca','Hojas de albahaca','Aceite de oliva, sal y pimienta'],pasos:['Cortar los tomates y la mozzarella en rodajas de igual grosor.','Intercalar las rodajas de tomate y mozzarella en una fuente.','Agregar hojas de albahaca fresca entre las rodajas.','Condimentar con sal, pimienta y un buen chorro de aceite de oliva.']},
+{id:'ensalada-quinoa',nombre:'Ensalada de quinoa',categoria:'ensaladas',dietas:['vegano','sinTACC','sinLactosa'],tiempo:'30 min',porciones:'4 porciones',ingredientes:['1 taza de quinoa','1 pepino','1 tomate','1/2 cebolla morada','Jugo de 1 limón','Aceite de oliva','Perejil o cilantro','Sal a gusto'],pasos:['Lavar bien la quinoa y cocinarla en el doble de agua con sal hasta que absorba todo el líquido, unos 15 minutos.','Dejar enfriar.','Picar el pepino, el tomate y la cebolla morada en cubos pequeños.','Mezclar todo con la quinoa fría.','Condimentar con jugo de limón, aceite de oliva, sal y hierbas frescas picadas.']},
+{id:'ensalada-rusa',nombre:'Ensalada rusa',categoria:'ensaladas',dietas:['vegetariano','sinTACC'],tiempo:'40 min',porciones:'6 porciones',ingredientes:['4 papas','2 zanahorias','1 taza de arvejas','3 huevos duros','200g de mayonesa','Sal a gusto'],pasos:['Hervir las papas y zanahorias con cáscara hasta que estén tiernas.','Pelar y cortar en cubos pequeños junto con los huevos duros.','Hervir las arvejas unos minutos si son frescas o congeladas.','Mezclar todos los ingredientes con la mayonesa.','Salar a gusto y llevar a la heladera antes de servir.']},
+{id:'sopa-calabaza',nombre:'Sopa de calabaza',categoria:'sopas',dietas:['vegano','sinTACC','sinLactosa'],tiempo:'40 min',porciones:'4 porciones',ingredientes:['1kg de calabaza','1 cebolla','1 diente de ajo','Caldo de verdura c/n','Jengibre fresco (opcional)','Aceite, sal y pimienta'],pasos:['Rehogar la cebolla y el ajo picados en aceite hasta transparentar.','Agregar la calabaza en cubos y el jengibre si se usa.','Cubrir con caldo de verdura y cocinar 20-25 minutos, hasta que la calabaza esté tierna.','Procesar hasta obtener una crema lisa.','Ajustar sal y pimienta, servir bien caliente.']},
+{id:'guiso-lentejas',nombre:'Guiso de lentejas',categoria:'sopas',dietas:['vegano','sinTACC','sinLactosa'],tiempo:'50 min',porciones:'6 porciones',ingredientes:['400g de lentejas','1 cebolla','1 zanahoria','1 pimiento','2 dientes de ajo','400g de tomate triturado','1 batata (opcional)','Aceite, sal, pimentón y comino'],pasos:['Remojar las lentejas si el paquete lo indica (muchas variedades no lo necesitan).','Rehogar la cebolla, zanahoria, pimiento y ajo picados en aceite.','Agregar el tomate triturado, pimentón y comino, cocinar 5 minutos.','Sumar las lentejas y cubrir con agua o caldo.','Cocinar a fuego bajo 30-35 minutos, agregando la batata en cubos a mitad de cocción si se usa.','Ajustar sal y servir caliente.']},
+{id:'locro-criollo',nombre:'Locro criollo',categoria:'sopas',dietas:['sinTACC'],tiempo:'2 horas',porciones:'8 porciones',ingredientes:['500g de maíz blanco para locro','300g de porotos','500g de panceta o carne de cerdo','300g de falda de vaca','1 chorizo colorado','1 cebolla','Zapallo c/n','Pimentón, comino, sal'],pasos:['Remojar el maíz y los porotos la noche anterior.','Cocinar el maíz y los porotos en abundante agua durante 1 hora.','Agregar las carnes cortadas en trozos y el zapallo, cocinar 1 hora más a fuego bajo, revolviendo de vez en cuando.','Aparte, rehogar la cebolla con pimentón para hacer el "quemado" y agregarlo al final.','Ajustar sal y comino, servir bien caliente.'],tip:'El locro mejora de un día para el otro, se puede preparar con anticipación.'},
+{id:'sopa-verduras',nombre:'Sopa de verduras',categoria:'sopas',dietas:['vegano','sinTACC','sinLactosa'],tiempo:'35 min',porciones:'4 porciones',ingredientes:['2 papas','2 zanahorias','1 puerro','1 zapallito','1 rama de apio','Caldo de verdura o agua','Sal, pimienta y perejil'],pasos:['Picar todas las verduras en cubos parejos.','Colocarlas en una olla con el caldo o agua y sal.','Cocinar a fuego medio 25-30 minutos, hasta que las verduras estén tiernas.','Ajustar la sazón y agregar perejil picado antes de servir.']},
+{id:'empanadas-criollas',nombre:'Empanadas criollas de carne',categoria:'entradas',dietas:[],tiempo:'1 hora 30 min',porciones:'12 empanadas',ingredientes:['12 tapas de empanadas','500g de carne picada','2 cebollas','1 huevo duro picado','Aceitunas verdes','Pimentón, comino, sal y pimienta','1 huevo para pintar'],pasos:['Rehogar la cebolla en aceite hasta transparentar, dejar enfriar (idealmente hacer el relleno el día anterior).','Mezclar la cebolla con la carne cruda picada, pimentón, comino, sal y pimienta.','Cocinar la mezcla en una sartén hasta que la carne esté cocida.','Agregar el huevo duro picado y las aceitunas, dejar enfriar el relleno.','Rellenar las tapas, cerrar con repulgue y pintar con huevo batido.','Hornear a 200°C 20-25 minutos, hasta dorar.']},
+{id:'empanadas-humita',nombre:'Empanadas de humita',categoria:'entradas',dietas:['vegetariano'],tiempo:'1 hora',porciones:'12 empanadas',ingredientes:['12 tapas de empanadas','500g de choclo (fresco o congelado)','1 cebolla','200g de queso cremoso en cubos','Manteca, sal y un poco de azúcar','1 huevo para pintar'],pasos:['Rehogar la cebolla en manteca hasta transparentar.','Agregar el choclo desgranado y cocinar a fuego bajo 15 minutos, hasta que esté tierno.','Sazonar con sal y una pizca de azúcar. Dejar enfriar.','Mezclar con el queso en cubos.','Rellenar las tapas, cerrar con repulgue y pintar con huevo.','Hornear a 200°C 20 minutos, hasta dorar.']},
+{id:'tabla-picada',nombre:'Tabla de picada',categoria:'entradas',dietas:['vegetariano'],tiempo:'15 min',porciones:'6 porciones',ingredientes:['200g de queso duro en cubos','200g de fiambres variados','Aceitunas','Frutos secos','Grisines o pan','Mermelada o dulce de membrillo'],pasos:['Cortar el queso en cubos y los fiambres en rollitos o láminas.','Acomodar todo en una tabla grande, distribuyendo colores y texturas.','Agregar aceitunas y frutos secos en pequeños recipientes.','Completar con grisines o pan y un poco de mermelada o dulce de membrillo para acompañar el queso.']},
+{id:'bruschettas-tomate',nombre:'Bruschettas de tomate',categoria:'entradas',dietas:['vegano'],tiempo:'15 min',porciones:'4 porciones',ingredientes:['1 baguette','4 tomates maduros','2 dientes de ajo','Albahaca fresca','Aceite de oliva, sal y pimienta'],pasos:['Cortar el pan en rodajas y tostarlas en sartén o al horno.','Frotar cada tostada con un diente de ajo cortado al medio.','Picar los tomates en cubos pequeños y mezclar con albahaca, aceite, sal y pimienta.','Colocar la mezcla sobre las tostadas justo antes de servir para que no se humedezcan.']},
+{id:'tostadas-francesas',nombre:'Tostadas francesas',categoria:'desayuno',dietas:['vegetariano'],tiempo:'20 min',porciones:'4 porciones',ingredientes:['8 rebanadas de pan de molde','3 huevos','200ml de leche','1 cucharadita de canela','Manteca para cocinar','Miel o azúcar para servir'],pasos:['Batir los huevos con la leche y la canela.','Remojar cada rebanada de pan en la mezcla unos segundos de cada lado.','Cocinar en sartén con un poco de manteca hasta dorar de ambos lados.','Servir con miel, azúcar o fruta fresca.']},
+{id:'panqueques',nombre:'Panqueques',categoria:'desayuno',dietas:['vegetariano'],tiempo:'25 min',porciones:'8 panqueques',ingredientes:['200g de harina','2 huevos','400ml de leche','Una pizca de sal','Manteca para la sartén','Dulce de leche o mermelada para rellenar'],pasos:['Batir los huevos con la leche.','Agregar la harina tamizada y la sal, batir hasta que no queden grumos.','Dejar reposar la mezcla 10 minutos.','Cocinar de a uno en sartén apenas enmantecada, dando vuelta cuando se despegue de los bordes.','Rellenar con dulce de leche, mermelada o lo que se prefiera.']},
+{id:'huevos-revueltos-palta',nombre:'Huevos revueltos con palta',categoria:'desayuno',dietas:['vegetariano','sinTACC','sinLactosa'],tiempo:'10 min',porciones:'2 porciones',ingredientes:['4 huevos','1 palta','Sal, pimienta y ají molido (opcional)','Aceite o manteca'],pasos:['Batir los huevos con sal y pimienta.','Cocinar en sartén a fuego bajo, revolviendo constantemente, hasta que estén cremosos.','Pisar la palta con un poco de sal y limón.','Servir los huevos sobre la palta pisada, con ají molido si se quiere.']},
+{id:'granola-casera',nombre:'Granola casera',categoria:'desayuno',dietas:['vegano','sinLactosa'],tiempo:'40 min',porciones:'8 porciones',ingredientes:['300g de avena','100g de frutos secos variados','50g de semillas (chía, girasol)','80ml de miel o jarabe de agave','50ml de aceite neutro','Canela a gusto','Pasas de uva (opcional)'],pasos:['Precalentar el horno a 160°C.','Mezclar la avena, los frutos secos picados grueso, las semillas y la canela.','Agregar la miel y el aceite, mezclar bien para que todo quede cubierto.','Extender en una placa con papel manteca.','Hornear 25-30 minutos, revolviendo cada 10 minutos, hasta dorar.','Dejar enfriar (se pone crocante al enfriarse) y agregar las pasas.'],tip:'Se conserva hasta 2-3 semanas en un frasco bien cerrado.'},
+{id:'curry-garbanzos',nombre:'Curry de garbanzos y espinaca',categoria:'vegano',dietas:['vegano','sinTACC','sinLactosa'],tiempo:'35 min',porciones:'4 porciones',ingredientes:['2 latas de garbanzos cocidos (o 400g cocidos en casa)','200g de espinaca','1 cebolla','2 dientes de ajo','1 cucharada de curry en polvo','400ml de leche de coco','400g de tomate triturado','Aceite y sal'],pasos:['Rehogar la cebolla y el ajo en aceite hasta transparentar.','Agregar el curry en polvo y cocinar 1 minuto.','Sumar el tomate triturado y cocinar 5 minutos.','Agregar los garbanzos escurridos y la leche de coco.','Cocinar a fuego bajo 15 minutos.','Incorporar la espinaca al final y cocinar 3-4 minutos más hasta que se ablande.','Servir con arroz.']},
+{id:'hamburguesas-lentejas',nombre:'Hamburguesas de lentejas',categoria:'vegano',dietas:['vegano','sinLactosa'],tiempo:'40 min',porciones:'4 hamburguesas',ingredientes:['2 tazas de lentejas cocidas','1/2 cebolla','1 diente de ajo','1/2 taza de pan rallado o avena molida','Comino y pimentón','Sal, pimienta y aceite'],pasos:['Procesar las lentejas cocidas junto con la cebolla y el ajo hasta obtener una pasta con textura.','Agregar el pan rallado o avena, comino, pimentón, sal y pimienta.','Formar hamburguesas con las manos húmedas.','Cocinar en sartén con un poco de aceite, 4-5 minutos de cada lado, hasta dorar.','Servir en pan con las verduras y salsas que se prefiera.'],tip:'Si la mezcla queda muy húmeda para formar las hamburguesas, agregar más pan rallado o avena.'},
+{id:'milanesas-berenjena-veganas',nombre:'Milanesas de berenjena veganas',categoria:'vegano',dietas:['vegano'],tiempo:'40 min',porciones:'4 porciones',ingredientes:['2 berenjenas grandes','1 taza de leche vegetal','1 taza de pan rallado','Sal, pimienta, ajo en polvo y orégano'],pasos:['Cortar las berenjenas en rodajas de 1cm y salarlas, dejar reposar 20 minutos para que suelten el amargor. Enjuagar y secar.','Mezclar el pan rallado con ajo en polvo, orégano, sal y pimienta.','Pasar cada rodaja por la leche vegetal y luego por el pan rallado condimentado.','Cocinar en sartén con aceite hasta dorar de ambos lados, o al horno a 200°C 20 minutos, dando vuelta a mitad de cocción.']},
+{id:'tarta-verduras-vegana',nombre:'Tarta de verduras vegana',categoria:'vegano',dietas:['vegano'],tiempo:'1 hora',porciones:'6 porciones',ingredientes:['1 tapa de tarta vegana (sin manteca ni huevo)','1 cebolla','1 zapallito','1 zanahoria','200g de espinaca','200g de tofu firme','2 cucharadas de harina','Cúrcuma, sal y pimienta'],pasos:['Rehogar la cebolla, el zapallito y la zanahoria picados en aceite hasta que estén tiernos.','Agregar la espinaca y cocinar hasta que se ablande. Dejar enfriar.','Procesar el tofu con la harina, cúrcuma, sal y pimienta hasta obtener una mezcla cremosa (reemplaza al huevo).','Mezclar el tofu procesado con las verduras rehogadas.','Colocar la tapa en una tartera, rellenar con la mezcla.','Hornear a 190°C 30-35 minutos, hasta que esté firme y dorada.']},
+{id:'pizza-sin-tacc',nombre:'Pizza sin TACC',categoria:'singluten',dietas:['sinTACC','vegetariano'],tiempo:'1 hora',porciones:'2 pizzas',ingredientes:['300g de premezcla de harinas sin TACC','7g de levadura seca','200ml de agua tibia','1 cucharada de aceite de oliva','1 cucharadita de sal','Salsa de tomate, mozzarella y orégano'],pasos:['Disolver la levadura en el agua tibia y dejar espumar 10 minutos.','Mezclar la premezcla con la sal, agregar el agua con levadura y el aceite.','Mezclar hasta formar una masa homogénea (más húmeda que la masa tradicional).','Extender directamente sobre una placa aceitada, sin necesidad de amasar.','Dejar levar 20 minutos.','Cubrir con salsa de tomate y mozzarella, hornear a 220°C 15-20 minutos.'],tip:'Verificá que la salsa, el queso y todos los ingredientes estén certificados sin TACC.'},
+{id:'bizcochuelo-sin-tacc',nombre:'Bizcochuelo sin TACC',categoria:'singluten',dietas:['sinTACC','vegetariano'],tiempo:'50 min',porciones:'8 porciones',ingredientes:['4 huevos','200g de azúcar','200g de premezcla de harinas sin TACC','1 cucharadita de polvo de hornear sin TACC','Esencia de vainilla'],pasos:['Batir los huevos con el azúcar hasta que tripliquen su volumen y queden bien espumosos.','Incorporar la premezcla tamizada con el polvo de hornear, con movimientos envolventes.','Agregar la vainilla.','Volcar en un molde enmantecado y enharinado (con la misma premezcla).','Hornear a 180°C 30-35 minutos, sin abrir el horno los primeros 20 minutos.','Verificar cocción con un palillo antes de retirar.']},
+{id:'noquis-sin-tacc',nombre:'Ñoquis de papa sin TACC',categoria:'singluten',dietas:['sinTACC','vegetariano'],tiempo:'1 hora',porciones:'4 porciones',ingredientes:['1kg de papas','200g de fécula de mandioca o premezcla sin TACC','1 huevo','Sal a gusto'],pasos:['Hervir las papas con cáscara hasta que estén tiernas.','Pelarlas en caliente y pisarlas bien hasta lograr un puré sin grumos.','Agregar el huevo, la sal y la fécula de a poco, uniendo sin amasar de más.','Formar bastones sobre la mesada con un poco de fécula y cortar en trozos.','Cocinar en agua hirviendo con sal hasta que floten, 2-3 minutos.','Servir con la salsa que se prefiera.']},
+{id:'empanadas-tucumanas',nombre:'Empanadas tucumanas',categoria:'argentina',dietas:[],tiempo:'1 hora 30 min',porciones:'12 empanadas',ingredientes:['12 tapas de empanadas','500g de carne cortada a cuchillo (no picada)','2 cebollas','1 cebolla de verdeo','Pimentón, comino y ají molido','Grasa o aceite','1 huevo para pintar'],pasos:['Cortar la carne bien pequeña a cuchillo (le da la textura característica).','Rehogar la cebolla y el verdeo en grasa o aceite hasta transparentar.','Agregar la carne y cocinar a fuego medio, condimentando con pimentón, comino y ají molido.','Dejar enfriar el relleno bien (idealmente de un día para el otro) para que junte jugo.','Rellenar las tapas con el relleno y su jugo, cerrar con repulgue.','Hornear a 200°C 20 minutos o freír en aceite bien caliente.']},
+{id:'choripan',nombre:'Choripán',categoria:'argentina',dietas:[],tiempo:'20 min',porciones:'4 porciones',ingredientes:['4 chorizos','4 panes tipo baguette chicos','Chimichurri o salsa criolla'],pasos:['Cocinar los chorizos en la parrilla o sartén a fuego medio, dando vuelta seguido, hasta que estén bien cocidos por dentro (unos 15-18 minutos).','Cortar el pan al medio sin llegar a separarlo del todo.','Colocar el chorizo entero o cortado a lo largo dentro del pan.','Cubrir con chimichurri o salsa criolla a gusto.']},
+{id:'milanesa-caballo',nombre:'Milanesa a caballo',categoria:'argentina',dietas:[],tiempo:'30 min',porciones:'2 porciones',ingredientes:['2 milanesas de carne ya fritas o al horno','2 huevos','Papas fritas para acompañar','Sal'],pasos:['Freír los huevos en un poco de aceite, dejando la yema líquida.','Calentar las milanesas si no están recién hechas.','Colocar un huevo frito sobre cada milanesa.','Servir de inmediato acompañado de papas fritas.']},
+{id:'tarta-pascualina',nombre:'Tarta pascualina',categoria:'argentina',dietas:['vegetariano'],tiempo:'1 hora',porciones:'6 porciones',ingredientes:['2 tapas de tarta','1kg de acelga o espinaca','1 cebolla','200g de ricota','4 huevos (2 para el relleno, 2 para colocar enteros dentro)','Sal, pimienta y nuez moscada'],pasos:['Lavar y cocinar la acelga al vapor, escurrir muy bien y picar.','Rehogar la cebolla picada en aceite hasta transparentar.','Mezclar la acelga con la cebolla, la ricota, 2 huevos batidos, sal, pimienta y nuez moscada.','Colocar una tapa en la tartera, rellenar con la mezcla, hacer dos huecos y cascar un huevo entero en cada uno.','Cubrir con la segunda tapa, sellar los bordes.','Hornear a 190°C 35-40 minutos, hasta dorar.']},
+{id:'salsa-bolognesa',nombre:'Salsa bolognesa',categoria:'salsas',dietas:[],tiempo:'40 min',porciones:'4 porciones',ingredientes:['400g de carne picada','1 cebolla','1 zanahoria','1 rama de apio','400g de tomate triturado','Aceite, sal y pimienta'],pasos:['Picar bien fino la cebolla, zanahoria y apio.','Rehogar en aceite hasta que estén blandos.','Agregar la carne y dorarla bien.','Sumar el tomate triturado, sal y pimienta.','Cocinar tapado a fuego bajo 25 minutos.']},
+{id:'salsa-blanca',nombre:'Salsa blanca (bechamel)',categoria:'salsas',dietas:['vegetariano'],tiempo:'15 min',porciones:'4 porciones',ingredientes:['50g de manteca','50g de harina','500ml de leche','Sal, pimienta y nuez moscada'],pasos:['Derretir la manteca en una cacerola a fuego bajo.','Agregar la harina y cocinar 1-2 minutos revolviendo, sin dejar dorar.','Incorporar la leche de a poco, batiendo constantemente para que no se formen grumos.','Cocinar a fuego bajo, revolviendo, hasta que espese.','Condimentar con sal, pimienta y nuez moscada.']},
+{id:'chimichurri',nombre:'Chimichurri',categoria:'salsas',dietas:['vegano','sinTACC','sinLactosa'],tiempo:'10 min + reposo',porciones:'1 frasco',ingredientes:['1 taza de perejil fresco picado','4 dientes de ajo','1 cucharada de orégano seco','1/2 taza de aceite de oliva','3 cucharadas de vinagre','1 cucharadita de ají molido','Sal a gusto'],pasos:['Picar bien fino el perejil y el ajo.','Mezclar con el orégano, el ají molido y la sal.','Agregar el vinagre y el aceite, mezclar bien.','Dejar reposar al menos 1 hora antes de usar para que los sabores se integren.'],tip:'Mejora con el paso de los días guardado en la heladera.'},
+{id:'salsa-tomate-casera',nombre:'Salsa de tomate casera',categoria:'salsas',dietas:['vegano','sinTACC','sinLactosa'],tiempo:'30 min',porciones:'4 porciones',ingredientes:['1kg de tomates maduros (o 800g de tomate triturado)','1 cebolla','2 dientes de ajo','Albahaca fresca','Aceite de oliva, sal, pimienta y una pizca de azúcar'],pasos:['Si usás tomates frescos, escaldarlos, pelarlos y triturarlos.','Rehogar la cebolla y el ajo picados en aceite de oliva.','Agregar el tomate, sal, pimienta y una pizca de azúcar para bajar la acidez.','Cocinar a fuego bajo 20-25 minutos, hasta que espese.','Agregar hojas de albahaca fresca al final.']},
+{id:'mayonesa-casera',nombre:'Mayonesa casera',categoria:'salsas',dietas:['sinTACC','sinLactosa'],tiempo:'10 min',porciones:'1 frasco',ingredientes:['1 huevo entero','200ml de aceite neutro','Jugo de 1/2 limón','Sal a gusto'],pasos:['Colocar el huevo, el aceite, el jugo de limón y la sal en un recipiente alto.','Introducir la mixer hasta el fondo y triturar sin mover unos segundos, hasta que empiece a emulsionar.','Ir subiendo lentamente la mixer mientras sigue triturando, hasta integrar todo el aceite.','Ajustar sal y limón a gusto.'],tip:'Usá huevos frescos y de buena procedencia porque esta mayonesa queda cruda, no se cocina.'},
+];
+
+function totalRecetas(){ return RECETAS.length + (DB.misRecetas||[]).length; }
+function todasLasRecetas(){ return RECETAS.concat((DB.misRecetas||[]).map(r=>({...r, propia:true}))); }
+function buscarRecetaPorId(id){ return todasLasRecetas().find(r=>r.id===id) || null; }
+
+// ═══════════════════════════════════════════════════════════════
+// HOME
+// ═══════════════════════════════════════════════════════════════
+function renderHome(){
+  document.getElementById('home-sub').textContent='Hola, '+((DB.perfil&&DB.perfil.nombre)||'');
+  document.getElementById('home-hero-val').textContent=totalRecetas()+' recetas disponibles';
+  const favs=(DB.favoritas||[]).length;
+  const hechas=(DB.hechas||[]).length;
+  const propias=(DB.misRecetas||[]).length;
+  document.getElementById('home-kpis').innerHTML=
+    '<div class="kpi-box"><div class="kpi-val">'+favs+'</div><div class="kpi-lbl">Favoritas</div></div>'+
+    '<div class="kpi-box"><div class="kpi-val">'+hechas+'</div><div class="kpi-lbl">Hechas</div></div>'+
+    '<div class="kpi-box"><div class="kpi-val">'+propias+'</div><div class="kpi-lbl">Mis recetas</div></div>'+
+    '<div class="kpi-box"><div class="kpi-val">'+(DB.misLugares||[]).length+'</div><div class="kpi-lbl">Lugares calificados</div></div>';
+  const destacadas=[...RECETAS].sort(()=>Math.random()-0.5).slice(0,4);
+  document.getElementById('home-destacadas').innerHTML=destacadas.map(r=>recetaRowHtml(r)).join('');
+  const hechasRecientes=[...(DB.hechas||[])].sort((a,b)=>b.fecha-a.fecha).slice(0,3);
+  document.getElementById('home-hechas-recientes').innerHTML=hechasRecientes.length? hechasRecientes.map(h=>
+    '<div class="row-item static"><div class="row-icon" style="background:rgba(34,197,94,.15)'+(h.foto?';background-image:url('+h.foto+')':'')+'">'+(h.foto?'':'✅')+'</div><div class="row-main"><div class="row-title">'+esc(h.nombreReceta)+'</div><div class="row-sub">'+fmtFechaHora(h.fecha)+'</div></div></div>'
+  ).join('') : '<div class="empty" style="padding:20px 0"><div class="empty-sub">Todavía no marcaste ninguna receta como hecha</div></div>';
+}
+function recetaRowHtml(r){
+  return '<div class="row-item" onclick="abrirRecetaDetalle(\''+r.id+'\')"><div class="row-icon" style="background:rgba(249,115,22,.15)'+(r.foto?';background-image:url('+r.foto+')':'')+'">'+(r.foto?'':categoriaIcono(r.categoria))+'</div><div class="row-main"><div class="row-title">'+esc(r.nombre)+'</div><div class="row-sub">'+categoriaNombre(r.categoria)+(r.tiempo?' · '+r.tiempo:'')+'</div></div></div>';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RECETAS — buscador y filtros
+// ═══════════════════════════════════════════════════════════════
+let _categoriaSel='todas';
+let _dietasSel=[];
+function renderCategoriasPills(){
+  const el=document.getElementById('recetas-categorias');
+  const opciones=[{id:'todas',nombre:'Todas'}].concat(CATEGORIAS);
+  el.innerHTML=opciones.map(c=>
+    '<button class="pill '+(c.id===_categoriaSel?'sel':'')+'" onclick="cambiarCategoriaSel(\''+c.id+'\')">'+c.nombre+'</button>'
+  ).join('');
+}
+function cambiarCategoriaSel(id){ _categoriaSel=id; renderCategoriasPills(); renderListaRecetas(); }
+function renderDietasPills(){
+  const el=document.getElementById('recetas-dietas');
+  el.innerHTML=DIETAS.map(d=>
+    '<button class="pill '+(_dietasSel.includes(d.id)?'sel':'')+'" onclick="toggleDietaSel(\''+d.id+'\')">'+d.nombre+'</button>'
+  ).join('');
+}
+function toggleDietaSel(id){
+  if(_dietasSel.includes(id)) _dietasSel=_dietasSel.filter(x=>x!==id);
+  else _dietasSel.push(id);
+  renderDietasPills();
+  renderListaRecetas();
+}
+function filtrarRecetas(){
+  const q=(document.getElementById('recetas-buscar').value||'').trim().toLowerCase();
+  return todasLasRecetas().filter(r=>{
+    if(_categoriaSel!=='todas' && r.categoria!==_categoriaSel) return false;
+    if(_dietasSel.length && !_dietasSel.every(d=>(r.dietas||[]).includes(d))) return false;
+    if(q){
+      const enNombre=r.nombre.toLowerCase().includes(q);
+      const enIngredientes=(r.ingredientes||[]).some(i=>i.toLowerCase().includes(q));
+      if(!enNombre && !enIngredientes) return false;
+    }
+    return true;
+  });
+}
+function renderListaRecetas(){
+  renderCategoriasPills();
+  renderDietasPills();
+  const resultados=filtrarRecetas();
+  document.getElementById('recetas-sub').textContent=resultados.length+' receta'+(resultados.length!==1?'s':'')+' encontrada'+(resultados.length!==1?'s':'');
+  const el=document.getElementById('recetas-lista');
+  el.innerHTML=resultados.length? resultados.map(r=>
+    '<div class="receta-card" onclick="abrirRecetaDetalle(\''+r.id+'\')">'+
+      '<div class="receta-card-foto"'+(r.foto?' style="background-image:url('+r.foto+')"':'')+'>'+(r.foto?'':categoriaIcono(r.categoria))+'</div>'+
+      '<div class="receta-card-body">'+
+        '<div class="receta-card-nombre">'+esc(r.nombre)+(r.propia?' · 📝':'')+'</div>'+
+        '<div class="receta-card-meta">'+categoriaNombre(r.categoria)+(r.tiempo?' · '+esc(r.tiempo):'')+(r.porciones?' · '+esc(r.porciones):'')+'</div>'+
+        (r.dietas&&r.dietas.length?'<div class="receta-card-tags">'+r.dietas.map(d=>'<span class="tag-dieta">'+(DIETAS.find(x=>x.id===d)||{nombre:d}).nombre+'</span>').join('')+'</div>':'')+
+      '</div>'+
+    '</div>'
+  ).join('') : '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">No encontramos recetas así</div><div class="empty-sub">Probá con otra búsqueda o menos filtros</div></div>';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DETALLE DE RECETA
+// ═══════════════════════════════════════════════════════════════
+let _recetaActualId=null;
+function abrirRecetaDetalle(id){
+  _recetaActualId=id;
+  const r=buscarRecetaPorId(id);
+  if(!r) return;
+  document.getElementById('rd-titulo').textContent=r.nombre;
+  document.getElementById('rd-meta').textContent=categoriaNombre(r.categoria)+(r.tiempo?' · '+r.tiempo:'')+(r.porciones?' · '+r.porciones:'');
+  document.getElementById('rd-foto-wrap').innerHTML=r.foto?
+    '<div class="receta-card-foto" style="height:180px;border-radius:16px;background-image:url('+r.foto+')"></div>' :
+    '<div class="receta-card-foto" style="height:180px;border-radius:16px;font-size:64px">'+categoriaIcono(r.categoria)+'</div>';
+  document.getElementById('rd-tags').innerHTML=(r.dietas&&r.dietas.length)?
+    '<div class="receta-card-tags">'+r.dietas.map(d=>'<span class="tag-dieta">'+(DIETAS.find(x=>x.id===d)||{nombre:d}).nombre+'</span>').join('')+'</div>' : '';
+  const esFav=(DB.favoritas||[]).includes(id);
+  document.getElementById('rd-fav-btn').textContent=esFav?'❤️':'🤍';
+  document.getElementById('rd-ingredientes').innerHTML=(r.ingredientes||[]).map(i=>
+    '<div class="ingr-check"><input type="checkbox"><div>'+esc(i)+'</div></div>'
+  ).join('');
+  document.getElementById('rd-pasos').innerHTML=(r.pasos||[]).map((p,i)=>
+    '<div class="paso-item"><div class="paso-num">'+(i+1)+'</div><div class="paso-txt">'+esc(p)+'</div></div>'
+  ).join('');
+  document.getElementById('rd-tip-wrap').innerHTML=r.tip? '<div class="card"><div class="section-title" style="margin-bottom:6px">💡 Tip</div><div style="font-size:13px;color:var(--text2)">'+esc(r.tip)+'</div></div>' : '';
+  document.getElementById('rd-editar-wrap').innerHTML=r.propia?
+    '<button class="btn-secondary" onclick="abrirFormReceta(\''+r.id+'\')">✏️ Editar mi receta</button>' : '';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-receta-detalle').classList.add('active');
+  window.scrollTo(0,0);
+  if(!_poppingState) history.pushState({page:'receta-detalle'},'','');
+}
+function volverDeReceta(){
+  history.back();
+}
+async function toggleFavoritaActual(){
+  if(!_recetaActualId) return;
+  if(!DB.favoritas) DB.favoritas=[];
+  if(DB.favoritas.includes(_recetaActualId)) DB.favoritas=DB.favoritas.filter(x=>x!==_recetaActualId);
+  else DB.favoritas.push(_recetaActualId);
+  await save();
+  const esFav=DB.favoritas.includes(_recetaActualId);
+  document.getElementById('rd-fav-btn').textContent=esFav?'❤️':'🤍';
+}
+function abrirVideoReceta(){
+  const r=buscarRecetaPorId(_recetaActualId);
+  if(!r) return;
+  window.open('https://www.youtube.com/results?search_query='+encodeURIComponent('receta '+r.nombre), '_blank');
+}
+async function agregarIngredientesALista(){
+  const r=buscarRecetaPorId(_recetaActualId);
+  if(!r) return;
+  if(!DB.listaCompras) DB.listaCompras=[];
+  const textosActuales=new Set(DB.listaCompras.map(i=>i.texto.toLowerCase()));
+  let agregados=0;
+  (r.ingredientes||[]).forEach(ing=>{
+    if(!textosActuales.has(ing.toLowerCase())){
+      DB.listaCompras.push({id:uid(), texto:ing, comprado:false, creadoEn:Date.now()});
+      textosActuales.add(ing.toLowerCase());
+      agregados++;
+    }
+  });
+  await save();
+  toast(agregados>0? '🛒 Se agregaron '+agregados+' ingredientes a la lista' : 'ℹ️ Ya estaban todos en tu lista');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MARCAR COMO HECHA
+// ═══════════════════════════════════════════════════════════════
+let _mhFotoData=null;
+function marcarRecetaComoHecha(){
+  _mhFotoData=null;
+  document.getElementById('mh-foto-preview').style.backgroundImage='';
+  document.getElementById('mh-foto-preview').textContent='📷 Sin foto (opcional)';
+  document.getElementById('mh-nota').value='';
+  abrirModal('marcar-hecha');
+}
+function onFotoHechaSeleccionada(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  _fotoDesdeArchivo(file, 500, (dataUrl)=>{
+    _mhFotoData=dataUrl;
+    const el=document.getElementById('mh-foto-preview');
+    el.style.backgroundImage='url('+dataUrl+')';
+    el.textContent='';
+  });
+}
+async function guardarRecetaHecha(){
+  const r=buscarRecetaPorId(_recetaActualId);
+  if(!r) return;
+  if(!DB.hechas) DB.hechas=[];
+  DB.hechas.push({id:uid(), recetaId:r.id, nombreReceta:r.nombre, fecha:Date.now(), foto:_mhFotoData, nota:(document.getElementById('mh-nota').value||'').trim()});
+  await save();
+  cerrarModal('marcar-hecha');
+  toast('✅ Guardado en tu historial');
+}
+function renderHechas(){
+  const lista=[...(DB.hechas||[])].sort((a,b)=>b.fecha-a.fecha);
+  document.getElementById('hechas-lista').innerHTML=lista.length? lista.map(h=>
+    '<div class="row-item static"><div class="row-icon" style="background:rgba(34,197,94,.15)'+(h.foto?';background-image:url('+h.foto+')':'')+'">'+(h.foto?'':'✅')+'</div><div class="row-main"><div class="row-title">'+esc(h.nombreReceta)+'</div><div class="row-sub">'+fmtFechaHora(h.fecha)+(h.nota?' · '+esc(h.nota):'')+'</div></div>'+
+    '<button class="row-fav" onclick="borrarHecha(\''+h.id+'\')">🗑</button></div>'
+  ).join('') : '<div class="empty"><div class="empty-icon">✅</div><div class="empty-text">Todavía no marcaste nada como hecho</div><div class="empty-sub">Cuando cocines una receta, marcala desde su detalle</div></div>';
+}
+async function borrarHecha(id){
+  DB.hechas=(DB.hechas||[]).filter(h=>h.id!==id);
+  await save();
+  renderHechas();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MIS RECETAS
+// ═══════════════════════════════════════════════════════════════
+let _frFotoData=null;
+let _frDietasSel=[];
+let _frEditandoId=null;
+function renderMisRecetas(){
+  const el=document.getElementById('mis-recetas-lista');
+  const propias=DB.misRecetas||[];
+  el.innerHTML=propias.length? propias.map(r=>recetaRowHtml({...r,propia:true})).join('') :
+    '<div class="empty"><div class="empty-icon">📝</div><div class="empty-text">Todavía no agregaste ninguna receta</div><div class="empty-sub">Sumá las tuyas, con foto incluida</div></div>';
+}
+function renderCategoriaSelect(){
+  document.getElementById('fr-categoria').innerHTML=CATEGORIAS.map(c=>'<option value="'+c.id+'">'+c.nombre+'</option>').join('');
+}
+function renderFrDietasPills(){
+  document.getElementById('fr-dietas-pills').innerHTML=DIETAS.map(d=>
+    '<button class="pill '+(_frDietasSel.includes(d.id)?'sel':'')+'" type="button" onclick="toggleFrDieta(\''+d.id+'\')">'+d.nombre+'</button>'
+  ).join('');
+}
+function toggleFrDieta(id){
+  if(_frDietasSel.includes(id)) _frDietasSel=_frDietasSel.filter(x=>x!==id);
+  else _frDietasSel.push(id);
+  renderFrDietasPills();
+}
+function abrirFormReceta(id){
+  renderCategoriaSelect();
+  _frEditandoId=id;
+  _frFotoData=null;
+  _frDietasSel=[];
+  document.getElementById('fr-foto-preview').style.backgroundImage='';
+  document.getElementById('fr-foto-preview').textContent='📷 Sin foto';
+  document.getElementById('fr-borrar-btn').style.display='none';
+  if(id){
+    const r=(DB.misRecetas||[]).find(x=>x.id===id);
+    if(r){
+      document.getElementById('fr-titulo').textContent='Editar receta';
+      document.getElementById('fr-nombre').value=r.nombre;
+      document.getElementById('fr-categoria').value=r.categoria;
+      document.getElementById('fr-tiempo').value=r.tiempo||'';
+      document.getElementById('fr-porciones').value=r.porciones||'';
+      document.getElementById('fr-ingredientes').value=(r.ingredientes||[]).join('\n');
+      document.getElementById('fr-pasos').value=(r.pasos||[]).join('\n');
+      _frDietasSel=[...(r.dietas||[])];
+      _frFotoData=r.foto||null;
+      if(_frFotoData){ document.getElementById('fr-foto-preview').style.backgroundImage='url('+_frFotoData+')'; document.getElementById('fr-foto-preview').textContent=''; }
+      document.getElementById('fr-borrar-btn').style.display='block';
+    }
+  }else{
+    document.getElementById('fr-titulo').textContent='Nueva receta';
+    document.getElementById('fr-nombre').value='';
+    document.getElementById('fr-tiempo').value='';
+    document.getElementById('fr-porciones').value='';
+    document.getElementById('fr-ingredientes').value='';
+    document.getElementById('fr-pasos').value='';
+  }
+  renderFrDietasPills();
+  navGo('form-receta');
+}
+function onFotoRecetaSeleccionada(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  _fotoDesdeArchivo(file, 600, (dataUrl)=>{
+    _frFotoData=dataUrl;
+    const el=document.getElementById('fr-foto-preview');
+    el.style.backgroundImage='url('+dataUrl+')';
+    el.textContent='';
+  });
+}
+async function guardarRecetaPropia(){
+  const nombre=(document.getElementById('fr-nombre').value||'').trim();
+  if(!nombre){ toast('⚠️ Ingresá el nombre de la receta'); return; }
+  const ingredientes=(document.getElementById('fr-ingredientes').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  const pasos=(document.getElementById('fr-pasos').value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!ingredientes.length){ toast('⚠️ Agregá al menos un ingrediente'); return; }
+  if(!pasos.length){ toast('⚠️ Agregá al menos un paso'); return; }
+  const data={
+    id:_frEditandoId||uid(), nombre, categoria:document.getElementById('fr-categoria').value,
+    dietas:[..._frDietasSel], tiempo:(document.getElementById('fr-tiempo').value||'').trim(),
+    porciones:(document.getElementById('fr-porciones').value||'').trim(),
+    ingredientes, pasos, foto:_frFotoData||null, creadaEn:Date.now(),
+  };
+  if(!DB.misRecetas) DB.misRecetas=[];
+  const idx=DB.misRecetas.findIndex(r=>r.id===_frEditandoId);
+  if(_frEditandoId && idx>=0) DB.misRecetas[idx]=data;
+  else DB.misRecetas.push(data);
+  await save();
+  toast('✅ Receta guardada');
+  navGo('mis-recetas');
+}
+async function borrarRecetaPropiaActual(){
+  if(!_frEditandoId) return;
+  if(!confirm('¿Eliminar esta receta?')) return;
+  DB.misRecetas=(DB.misRecetas||[]).filter(r=>r.id!==_frEditandoId);
+  await save();
+  toast('🗑 Receta eliminada');
+  navGo('mis-recetas');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LISTA DE COMPRAS
+// ═══════════════════════════════════════════════════════════════
+function renderCompras(){
+  const lista=DB.listaCompras||[];
+  const pendientes=lista.filter(i=>!i.comprado).length;
+  document.getElementById('compras-sub').textContent=pendientes+' pendiente'+(pendientes!==1?'s':'')+' de '+lista.length;
+  const ordenada=[...lista].sort((a,b)=>(a.comprado===b.comprado)?0:(a.comprado?1:-1));
+  document.getElementById('compras-lista').innerHTML=ordenada.length? ordenada.map(i=>
+    '<div class="ingr-check"><input type="checkbox" '+(i.comprado?'checked':'')+' onchange="toggleCompra(\''+i.id+'\')"><div style="flex:1'+(i.comprado?';text-decoration:line-through;opacity:.5':'')+'">'+esc(i.texto)+'</div><button class="row-fav" onclick="borrarItemCompra(\''+i.id+'\')">🗑</button></div>'
+  ).join('') : '<div class="empty"><div class="empty-icon">🛒</div><div class="empty-text">Tu lista está vacía</div><div class="empty-sub">Agregá ítems a mano o desde una receta</div></div>';
+}
+async function agregarItemCompra(){
+  const input=document.getElementById('compras-nuevo');
+  const texto=(input.value||'').trim();
+  if(!texto) return;
+  if(!DB.listaCompras) DB.listaCompras=[];
+  DB.listaCompras.push({id:uid(), texto, comprado:false, creadoEn:Date.now()});
+  await save();
+  input.value='';
+  renderCompras();
+}
+async function toggleCompra(id){
+  const item=(DB.listaCompras||[]).find(i=>i.id===id);
+  if(!item) return;
+  item.comprado=!item.comprado;
+  await save();
+  renderCompras();
+}
+async function borrarItemCompra(id){
+  DB.listaCompras=(DB.listaCompras||[]).filter(i=>i.id!==id);
+  await save();
+  renderCompras();
+}
+async function limpiarComprados(){
+  const antes=(DB.listaCompras||[]).length;
+  DB.listaCompras=(DB.listaCompras||[]).filter(i=>!i.comprado);
+  const borrados=antes-DB.listaCompras.length;
+  if(!borrados){ toast('ℹ️ No hay ítems comprados para limpiar'); return; }
+  await save();
+  renderCompras();
+  toast('🧹 Se limpiaron '+borrados+' ítems comprados');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LUGARES — restoranes, heladerías, cafés reales cerca (Overpass/OSM)
+// + ranking personal armado por el usuario (no inventamos rankings globales)
+// ═══════════════════════════════════════════════════════════════
+const LUGAR_CATEGORIAS=[
+  {id:'restaurant', nombre:'🍽️ Restoranes'},
+  {id:'cafe', nombre:'☕ Cafeterías'},
+  {id:'ice_cream', nombre:'🍦 Heladerías'},
+  {id:'bar', nombre:'🍺 Bares'},
+  {id:'fast_food', nombre:'🍔 Comida rápida'},
+];
+let _categoriaLugarSel='restaurant';
+let _lugaresTabSel='cercanos';
+function renderLugaresTabs(){
+  document.getElementById('lugares-tabs').innerHTML=
+    '<button class="pill '+(_lugaresTabSel==='cercanos'?'sel':'')+'" onclick="cambiarTabLugares(\'cercanos\')">🔎 Cerca de mí</button>'+
+    '<button class="pill '+(_lugaresTabSel==='ranking'?'sel':'')+'" onclick="cambiarTabLugares(\'ranking\')">⭐ Mi ranking</button>';
+}
+function cambiarTabLugares(tab){
+  _lugaresTabSel=tab;
+  renderLugaresTabs();
+  document.getElementById('lugares-tab-cercanos').style.display=tab==='cercanos'?'block':'none';
+  document.getElementById('lugares-tab-ranking').style.display=tab==='ranking'?'block':'none';
+  if(tab==='ranking') renderMiRanking();
+}
+function renderCategoriasLugares(){
+  document.getElementById('lugares-categorias').innerHTML=LUGAR_CATEGORIAS.map(c=>
+    '<button class="pill '+(c.id===_categoriaLugarSel?'sel':'')+'" onclick="cambiarCategoriaLugar(\''+c.id+'\')">'+c.nombre+'</button>'
+  ).join('');
+}
+function cambiarCategoriaLugar(id){ _categoriaLugarSel=id; renderCategoriasLugares(); }
+function renderLugares(){ renderLugaresTabs(); renderCategoriasLugares(); }
+async function buscarLugaresCercanos(){
+  if(!navigator.geolocation){ toast('⚠️ GPS no disponible'); return; }
+  const el=document.getElementById('lugares-resultados');
+  el.innerHTML='<div class="empty" style="padding:20px 0"><div class="empty-sub">Obteniendo tu ubicación...</div></div>';
+  let resuelto=false;
+  const vigia=setTimeout(()=>{ if(!resuelto){ resuelto=true; el.innerHTML='<div class="empty"><div class="empty-icon">📍</div><div class="empty-text">No se pudo obtener tu ubicación</div><div class="empty-sub">Activá el GPS e intentá de nuevo</div></div>'; } }, 12000);
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    if(resuelto) return; resuelto=true; clearTimeout(vigia);
+    const {latitude:lat, longitude:lon}=pos.coords;
+    const cat=LUGAR_CATEGORIAS.find(c=>c.id===_categoriaLugarSel);
+    el.innerHTML='<div class="empty" style="padding:20px 0"><div class="empty-sub">Buscando cerca...</div></div>';
+    try{
+      const radio=2500;
+      const query='[out:json][timeout:15];node["amenity"="'+cat.id+'"](around:'+radio+','+lat+','+lon+');out body 30;';
+      const res=await fetch('https://overpass-api.de/api/interpreter', {method:'POST', body:query});
+      const data=await res.json();
+      const lugares=(data.elements||[]).map(e=>({
+        nombre:(e.tags&&e.tags.name)||cat.nombre,
+        lat:e.lat, lon:e.lon,
+        distanciaM:Math.round(_haversineM(lat,lon,e.lat,e.lon)),
+      })).sort((a,b)=>a.distanciaM-b.distanciaM);
+      renderLugaresResultados(lugares, cat);
+    }catch(err){
+      el.innerHTML='<div class="empty"><div class="empty-icon">😕</div><div class="empty-text">No se pudo buscar</div><div class="empty-sub">Revisá tu conexión e intentá de nuevo</div></div>';
+    }
+  }, ()=>{
+    if(resuelto) return; resuelto=true; clearTimeout(vigia);
+    el.innerHTML='<div class="empty"><div class="empty-icon">📍</div><div class="empty-text">No se pudo obtener tu ubicación</div><div class="empty-sub">Activá el GPS y dale permiso a la app</div></div>';
+  }, {enableHighAccuracy:true, timeout:11000});
+}
+let _lugarParaCalificar=null;
+function renderLugaresResultados(lugares, cat){
+  const el=document.getElementById('lugares-resultados');
+  if(!lugares.length){ el.innerHTML='<div class="empty"><div class="empty-icon">📍</div><div class="empty-text">No se encontró nada cerca</div><div class="empty-sub">Probá con otra categoría</div></div>'; return; }
+  el.innerHTML=lugares.map((l,i)=>
+    '<div class="row-item">'+
+      '<div class="row-icon" style="background:rgba(249,115,22,.15)" onclick="window.open(\'https://www.google.com/maps/dir/?api=1&destination='+l.lat+','+l.lon+'\',\'_blank\')">'+cat.nombre.split(' ')[0]+'</div>'+
+      '<div class="row-main" onclick="window.open(\'https://www.google.com/maps/dir/?api=1&destination='+l.lat+','+l.lon+'\',\'_blank\')"><div class="row-title">'+esc(l.nombre)+'</div><div class="row-sub">A '+(l.distanciaM<1000?l.distanciaM+' m':(l.distanciaM/1000).toFixed(1)+' km')+'</div></div>'+
+      '<button class="row-fav" onclick="abrirCalificarLugar('+i+')">⭐</button>'+
+    '</div>'
+  ).join('');
+  window._ultimaBusquedaLugares=lugares.map(l=>({...l, tipo:cat.id}));
+}
+function abrirCalificarLugar(idx){
+  _lugarParaCalificar=(window._ultimaBusquedaLugares||[])[idx];
+  if(!_lugarParaCalificar) return;
+  document.getElementById('cl-nombre').textContent=_lugarParaCalificar.nombre;
+  document.getElementById('cl-notas').value='';
+  _clEstrellasSel=0;
+  renderEstrellas();
+  abrirModal('calificar-lugar');
+}
+let _clEstrellasSel=0;
+function renderEstrellas(){
+  document.getElementById('cl-estrellas').innerHTML=[1,2,3,4,5].map(n=>
+    '<span class="'+(n<=_clEstrellasSel?'on':'')+'" onclick="elegirEstrellas('+n+')">⭐</span>'
+  ).join('');
+}
+function elegirEstrellas(n){ _clEstrellasSel=n; renderEstrellas(); }
+async function guardarCalificacionLugar(){
+  if(!_lugarParaCalificar){ cerrarModal('calificar-lugar'); return; }
+  if(!_clEstrellasSel){ toast('⚠️ Elegí una calificación'); return; }
+  if(!DB.misLugares) DB.misLugares=[];
+  const existente=DB.misLugares.find(l=>Math.abs(l.lat-_lugarParaCalificar.lat)<0.0001 && Math.abs(l.lon-_lugarParaCalificar.lon)<0.0001);
+  const notas=(document.getElementById('cl-notas').value||'').trim();
+  if(existente){
+    existente.rating=_clEstrellasSel; existente.notas=notas; existente.visitadoEn=Date.now();
+  }else{
+    DB.misLugares.push({id:uid(), nombre:_lugarParaCalificar.nombre, tipo:_lugarParaCalificar.tipo, lat:_lugarParaCalificar.lat, lon:_lugarParaCalificar.lon, rating:_clEstrellasSel, notas, visitadoEn:Date.now()});
+  }
+  await save();
+  cerrarModal('calificar-lugar');
+  toast('⭐ Guardado en tu ranking');
+}
+function renderMiRanking(){
+  const lista=[...(DB.misLugares||[])].sort((a,b)=>b.rating-a.rating || b.visitadoEn-a.visitadoEn);
+  document.getElementById('mi-ranking-lista').innerHTML=lista.length? lista.map((l,i)=>
+    '<div class="row-item"><div class="row-icon" style="background:rgba(250,204,21,.15)">'+(i<3?['🥇','🥈','🥉'][i]:'⭐')+'</div>'+
+    '<div class="row-main"><div class="row-title">'+esc(l.nombre)+'</div><div class="row-sub">'+'⭐'.repeat(l.rating)+(l.notas?' · '+esc(l.notas):'')+'</div></div>'+
+    '<button class="row-fav" onclick="borrarDeRanking(\''+l.id+'\')">🗑</button></div>'
+  ).join('') : '<div class="empty"><div class="empty-icon">⭐</div><div class="empty-text">Todavía no calificaste ningún lugar</div><div class="empty-sub">Buscá lugares cerca tuyo y calificalos para armar tu top</div></div>';
+}
+async function borrarDeRanking(id){
+  DB.misLugares=(DB.misLugares||[]).filter(l=>l.id!==id);
+  await save();
+  renderMiRanking();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PERFIL
+// ═══════════════════════════════════════════════════════════════
+function abrirModalPerfil(){
+  document.getElementById('perfil-nombre').value=DB.perfil.nombre||'';
+  abrirModal('perfil');
+}
+async function guardarPerfil(){
+  DB.perfil.nombre=(document.getElementById('perfil-nombre').value||'').trim();
+  await save();
+  cerrarModal('perfil');
+  renderHome();
+  toast('✅ Perfil actualizado');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BACKUP / RESTORE (encriptado, fusión por id -- nunca reemplaza ni borra)
+// ═══════════════════════════════════════════════════════════════
+async function exportarBackup(){
+  const saltB64=localStorage.getItem('figcocina_salt');
+  const blob=await _encryptJSON(DB,_key);
+  const paquete={salt:saltB64, blob, exportadoEn:new Date().toISOString()};
+  const json=JSON.stringify(paquete);
+  const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  const a=document.createElement('a'); a.href=url;
+  a.download='frigurso-cocina-backup-'+fechaHoy()+'.figcocina';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  DB.ultimoBackup=Date.now();
+  await save();
+  toast('📦 Backup exportado');
+}
+function _fusionarDB(dbActual, dbEntrante){
+  let agregados=0;
+  const camposArray=['misRecetas','hechas','misLugares','listaCompras'];
+  camposArray.forEach(campo=>{
+    if(!Array.isArray(dbActual[campo])) dbActual[campo]=[];
+    if(!Array.isArray(dbEntrante[campo])) return;
+    const idsActuales=new Set(dbActual[campo].map(r=>r.id));
+    dbEntrante[campo].forEach(r=>{
+      if(r&&r.id&&!idsActuales.has(r.id)){ dbActual[campo].push(r); idsActuales.add(r.id); agregados++; }
+    });
+  });
+  if(Array.isArray(dbEntrante.favoritas)){
+    if(!Array.isArray(dbActual.favoritas)) dbActual.favoritas=[];
+    dbEntrante.favoritas.forEach(id=>{
+      if(!dbActual.favoritas.includes(id)){ dbActual.favoritas.push(id); agregados++; }
+    });
+  }
+  if(dbEntrante.perfil){
+    if(!dbActual.perfil) dbActual.perfil={nombre:''};
+    if(!dbActual.perfil.nombre&&dbEntrante.perfil.nombre) dbActual.perfil.nombre=dbEntrante.perfil.nombre;
+  }
+  return agregados;
+}
+let _backupPendiente=null;
+function importarBackup(e){
+  const file=e.target.files[0];
+  if(!file){ return; }
+  const reader=new FileReader();
+  reader.onload=(ev)=>{
+    try{
+      _backupPendiente=JSON.parse(ev.target.result);
+      document.getElementById('imp-pass').value='';
+      document.getElementById('imp-err').style.display='none';
+      abrirModal('importar-backup');
+    }catch(err){ toast('❌ Archivo inválido'); }
+    finally{ e.target.value=''; }
+  };
+  reader.readAsText(file);
+}
+async function confirmarImportarBackup(){
+  const errEl=document.getElementById('imp-err');
+  errEl.style.display='none';
+  if(!_backupPendiente){ cerrarModal('importar-backup'); return; }
+  const pass=document.getElementById('imp-pass').value;
+  if(!pass){ errEl.textContent='Ingresá la contraseña'; errEl.style.display='block'; return; }
+  try{
+    const keyEntrante=await _deriveKey(pass, _backupPendiente.salt);
+    const dbEntrante=await _decryptJSON(_backupPendiente.blob, keyEntrante);
+    const agregados=_fusionarDB(DB, dbEntrante);
+    await save();
+    _backupPendiente=null;
+    cerrarModal('importar-backup');
+    refrescarPaginaActual();
+    toast(agregados>0 ? '✅ Se sumaron '+agregados+' registros nuevos' : 'ℹ️ Ya tenías todo lo de ese backup');
+  }catch(err){
+    errEl.textContent='Contraseña incorrecta para ese backup';
+    errEl.style.display='block';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ARRANQUE
+// ═══════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', ()=>{
+  initAuth();
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// PULL TO REFRESH
+// ═══════════════════════════════════════════════════════════════
+function refrescarPaginaActual(){ const fn=PAGE_RENDER_FN[_pagActual]; if(fn) fn(); }
+const PTR_THRESHOLD=70, PTR_MAX=110;
+let _ptrStartY=null, _ptrPulling=false;
+function _ptrEl(){ return document.getElementById('ptr-indicator'); }
+document.addEventListener('touchstart', e=>{
+  if(document.querySelector('.modal-overlay.open')){ _ptrStartY=null; return; }
+  if((document.scrollingElement||document.documentElement).scrollTop>0){ _ptrStartY=null; return; }
+  _ptrStartY=e.touches[0].clientY; _ptrPulling=false;
+}, {passive:true});
+document.addEventListener('touchmove', e=>{
+  if(_ptrStartY==null) return;
+  if((document.scrollingElement||document.documentElement).scrollTop>0){ _ptrStartY=null; return; }
+  const dy=e.touches[0].clientY-_ptrStartY;
+  if(dy<=0) return;
+  _ptrPulling=true;
+  const dist=Math.min(dy*0.5,PTR_MAX);
+  const el=_ptrEl();
+  el.style.transition='none';
+  el.style.transform='translate(-50%,'+(dist-40)+'px)';
+  el.style.opacity=String(Math.min(dist/PTR_THRESHOLD,1));
+  el.textContent=dist>=PTR_THRESHOLD?'⬆️':'⬇️';
+  if(e.cancelable) e.preventDefault();
+}, {passive:false});
+document.addEventListener('touchend', ()=>{
+  if(!_ptrPulling){ _ptrStartY=null; return; }
+  const el=_ptrEl();
+  el.style.transition='transform .25s,opacity .25s';
+  const m=/-?\d+\.?\d*/.exec(el.style.transform.split(',')[1]||'');
+  const dist=(m?parseFloat(m[0]):-40)+40;
+  if(dist>=PTR_THRESHOLD){
+    el.textContent='⏳';
+    setTimeout(()=>{ refrescarPaginaActual(); el.style.transform='translate(-50%,-40px)'; el.style.opacity='0'; },400);
+  }else{ el.style.transform='translate(-50%,-40px)'; el.style.opacity='0'; }
+  _ptrStartY=null; _ptrPulling=false;
+}, {passive:true});
+</script>
+</body>
+</html>
